@@ -16,10 +16,6 @@ const HOPS={
  ahead:{T:.4,k:[1,2,3,4,3,2,1,0].map((n,i)=>near2(i%2?'R':'L',0,n*125-250))},
  side:{T:.4,k:sideways()},
  knees:{T:1/3,k:[knee('L'),knee('R')]}};
-const mix=(a,b,u)=>a+(b-a)*u,smooth=u=>u*u*(3-2*u);
-const reach=(A,B,a,b,pole)=>{// 두 마디 팔다리: 끝과 끝이 정해졌을 때 가운데 관절
- let v=B.map((x,j)=>x-A[j]),d=Math.hypot(...v);const D=Math.min(d,(a+b)*.998);v=v.map(x=>x/d);const c=(a*a+D*D-b*b)/(2*D),h=Math.sqrt(Math.max(0,a*a-c*c)),q=pole.reduce((s,x,j)=>s+x*v[j],0),n=pole.map((x,j)=>x-q*v[j]),m=Math.hypot(...n);
- return A.map((x,j)=>x+v[j]*c+n[j]/m*h)};
 function hopFrame(H,t){const n=H.k.length,x=t/H.T,i=Math.floor(x+1e-9)%n,u=x-Math.floor(x+1e-9),at=j=>H.k[(j%n+n)%n],K=at(i),N=at(i+1),c=.24,s=Math.max(0,Math.min(1,(u-c)/(1-2*c))),e=smooth(s);
  const v=u<c?u/c:u>1-c?(1-u)/c:0,Z=990+(u<c||u>1-c?-26*Math.cos(Math.PI/2*v):21*4*s*(1-s));
  const cat=j=>{const [a,b,d,f]=[at(i-1),K,N,at(i+2)].map(q=>q.c[j]+(j?0:q.s==='L'?-30:q.s==='R'?30:0));return .5*(2*b+(d-a)*u+(2*a-5*b+4*d-f)*u*u+(3*b-a-3*d+f)*u*u*u)};
