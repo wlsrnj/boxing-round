@@ -11,7 +11,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
 main{max-width:760px;margin:auto;padding-bottom:28px}
 h1{font-size:19px;margin:0;padding:12px 16px 10px}h1 small{font-weight:400;font-size:14px;color:var(--soft);margin-left:6px}
-#video{position:relative;aspect-ratio:16/9;background:#000}#video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#video{position:relative;aspect-ratio:16/9;background:#000}#video .off{visibility:hidden}#video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #none{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;padding:16px}#none[hidden],#speeds[hidden]{display:none}#none a{background:var(--hit);color:#1c0400;font-weight:700;padding:13px 18px;border-radius:8px;text-decoration:none}
 #order{display:flex;gap:4px;margin:0;padding:10px 16px;background:var(--deep);list-style:none}
 #order li{flex:1;text-align:center;font-size:14px;line-height:1.3;padding:7px 2px;border-radius:6px;color:var(--soft);display:grid;place-content:center}
@@ -26,7 +26,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}b
 #clock{font-size:68px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:0 0 6px}#clock.rest{color:var(--hit)}
 </style></head><body><main>
 <h1>전진 원투 한 라운드<small>시험판, 오늘 계획 아님</small></h1>
-<div id="video"><div id="yt"></div><div id="none" hidden><p>이 화면에서는 영상이 바로 나오지 않아.<br>누르면 유튜브가 그 장면부터 열려.</p><a id="open2" target="_blank" rel="noopener">유튜브에서 이 장면 보기</a></div></div>
+<div id="video"><div id="none" hidden><p>이 화면에서는 영상이 바로 나오지 않아.<br>누르면 유튜브가 그 장면부터 열려.</p><a id="open2" target="_blank" rel="noopener">유튜브에서 이 장면 보기</a></div></div>
 <ol id="order" aria-label="반복할 순서"><li>왼발 딛고<br>잽</li><li>오른발<br>따라와 딛기</li><li>오른발 돌리며<br>투</li><li>양손<br>가드로</li></ol>
 <div class="row" id="speeds"><button data-r="0.25">아주 느리게</button><button data-r="0.5">느리게</button><button data-r="1">실제 속도</button></div>
 <section aria-live="polite"><p id="clock" hidden>3:00</p><h2 id="t"></h2><p id="do"></p><p class="why" id="why"></p><p class="src"><span id="src"></span> · <a id="open" target="_blank" rel="noopener">유튜브에서 열기</a></p></section>
@@ -45,11 +45,19 @@ const ROUND=[
  {upto:120,c:0,r:.5,t:'멈추지 말고 이어서',d:'잽부터 투까지 끊지 말고 한 번. 가드하고 두 걸음 물러나 반복해. 발은 보지 말고 느낌으로 확인해.'},
  {upto:180,c:0,r:1,t:'빠르게',d:'빠르게 전진 원투, 양손 가드, 두 걸음 물러나기. 오른발이 뒤에 남기 시작하면 속도를 낮춰.'}
 ];
-const $=i=>document.getElementById(i);let i=0,cur=CLIPS[0],rate=.5,P=null,ok=false,clockId=0,startAt=0;
+const $=i=>document.getElementById(i),P={};let i=0,cur=CLIPS[0],rate=.5,api=false,clockId=0,startAt=0;
+function play(c){if(!api)return;
+ for(const k in P){const f=P[k].box;f.classList.toggle('off',k!==c.v);if(k!==c.v&&P[k].ok)P[k].y.pauseVideo()}
+ const q=P[c.v];if(q){if(q.ok){q.y.seekTo(c.a,true);q.y.playVideo()}return}
+ const box=document.createElement('div'),el=document.createElement('div');box.append(el);$('video').prepend(box);const n=P[c.v]={box,ok:false};
+ n.y=new YT.Player(el,{width:'100%',height:'100%',videoId:c.v,playerVars:{start:Math.floor(c.a),playsinline:1,rel:0,mute:1,autoplay:1,controls:0,origin:location.origin},
+  events:{onReady(){n.ok=true;seen();n.y.mute();if(cur.v!==c.v)n.y.pauseVideo()},onError:()=>{if(cur.v===c.v)fail()},
+   onStateChange(e){if(cur.v!==c.v)return;if(e.data===1){seen();n.y.setPlaybackRate(rate)}if(e.data===0)n.y.seekTo(cur.a,true)}}})}
+const seen=()=>{$('none').hidden=true;$('speeds').hidden=false};
 const link=c=>`https://www.youtube.com/watch?v=${c.v}&t=${Math.floor(c.a)}s`;
-function speed(r){rate=r;for(const b of document.querySelectorAll('#speeds button'))b.setAttribute('aria-pressed',+b.dataset.r===r);if(ok)P.setPlaybackRate(r)}
+function speed(r){rate=r;for(const b of document.querySelectorAll('#speeds button'))b.setAttribute('aria-pressed',+b.dataset.r===r);const q=P[cur.v];if(q?.ok)q.y.setPlaybackRate(r)}
 function clip(c){cur=c;$('src').textContent=c.s;$('open').href=$('open2').href=link(c);[...$('order').children].forEach((e,k)=>e.classList.toggle('on',c.on.includes(k)));
- if(ok)P.loadVideoById({videoId:c.v,startSeconds:c.a});speed(c.r)}
+ speed(c.r);play(c)}
 function say(t,d,w){$('t').textContent=t;$('do').textContent=d;$('why').textContent=w||''}
 function show(n){stop();i=n;const last=i===CLIPS.length;$('clock').hidden=!last;$('prev').disabled=i===0;$('next').textContent=last?'라운드 시작':i===CLIPS.length-1?'3분 라운드로':'다음';
  if(last){$('clock').textContent='3:00';$('clock').className='';clip(CLIPS[0]);say('3분 라운드','1분마다 할 일이 바뀌어. 화면이 알아서 넘어가.','1분씩 나눈 것은 영상 내용이 아니라 코칭 제안이야.')}
@@ -61,12 +69,11 @@ function run(){let part=-1;startAt=Date.now();$('next').textContent='처음부�
   const p=ROUND.findIndex(x=>s<x.upto);if(p!==part){part=p;const x=ROUND[p];clip(CLIPS[x.c]);speed(x.r);say(x.t,x.d)}};
  stop();$('clock').className='';tick();clockId=setInterval(tick,250)}
 $('prev').onclick=()=>show(i-1);$('next').onclick=()=>i===CLIPS.length?run():show(i+1);
-$('speeds').onclick=e=>{const r=e.target.dataset.r;if(r){speed(+r);if(ok)P.playVideo()}};
+$('speeds').onclick=e=>{const r=e.target.dataset.r;if(r){speed(+r);if(P[cur.v]?.ok)P[cur.v].y.playVideo()}};
 const fail=()=>{$('none').hidden=false;$('speeds').hidden=true};
-window.onYouTubeIframeAPIReady=()=>{P=new YT.Player('yt',{width:'100%',height:'100%',videoId:cur.v,playerVars:{start:Math.floor(cur.a),playsinline:1,rel:0,mute:1,autoplay:1,controls:0,origin:location.origin},
- events:{onReady(){ok=true;$('none').hidden=true;$('speeds').hidden=false;P.mute();clip(cur)},onError:fail,onStateChange(e){if(e.data===1){$('none').hidden=true;$('speeds').hidden=false;P.setPlaybackRate(rate)}if(e.data===0)P.seekTo(cur.a,true)}}});
- setInterval(()=>{if(!ok||P.getPlayerState()!==1)return;const t=P.getCurrentTime();if(t>=cur.b||t<cur.a-1.5)P.seekTo(cur.a,true)},50)};
+window.onYouTubeIframeAPIReady=()=>{api=true;play(cur)};
+setInterval(()=>{const q=P[cur.v];if(!q?.ok||q.y.getPlayerState()!==1)return;const t=q.y.getCurrentTime();if(t>=cur.b||t<cur.a-1.5)q.y.seekTo(cur.a,true)},50);
 show(0);
-const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=fail;document.body.append(s);setTimeout(()=>{if(!ok)fail()},20000);
+const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=fail;document.body.append(s);setTimeout(()=>{if(!Object.values(P).some(q=>q.ok))fail()},20000);
 }
 </script></body></html>
