@@ -18,5 +18,5 @@ const PLAN={
   "어디든 아프면 펀치를 모두 멈추고 정리로 넘어가."],
  "rope":[["both","swap","twice"],["ahead","side","knees"]],
  "shadow":[["onetwo_right","double_jab","onetwo_slip"],["jab_hook","hook_weave","hook_angle"],["slip_cross_right","slip_cross_hook","parry_jab"],["body_hook","body_hook","body_block"],["upper_hook","duck_hook","upper_cross"]],
- "bag":[["onetwo_right","double_jab","onetwo_slip"],["jab_hook","hook_weave","hook_angle"],["slip_cross_right","slip_cross_hook","parry_jab"],["body_hook","body_hook","body_block"],["onetwo_right","onetwo_right","body_hook"]]
+ "bag":[["onetwo_right","double_jab","onetwo_slip"],["jab_hook","hook_weave","hook_angle"],["slip_cross_right","slip_cross_hook","parry_jab"],["body_hook","body_hook","body_block"],["onetwo_right","onetwo_right","double_jab"]]
 };
