@@ -1,79 +1,200 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>전진 원투 한 라운드</title>
-<meta name="claude:search" content="Phone page for one boxing round of the stepping one-two. Short clips loop slowly with a Korean caption under each, then a three-minute round timer. Blue canvas look with red accents. Also called a training card or drill timer.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="Phone page for a boxing training day: overview of the rounds, a turnable 3D figure of the stepping one-two, lesson clips with Korean subtitles, and a three-minute round timer. Clean white look with one blue accent.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
 <style>
-:root{color-scheme:dark;--bg:#0c3b6e;--deep:#082a50;--ink:#fff;--soft:#c9dcf0;--hit:#ff5a45}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
-main{max-width:760px;margin:auto;padding-bottom:28px}
-h1{font-size:19px;margin:0;padding:12px 16px 10px}h1 small{font-weight:400;font-size:14px;color:var(--soft);margin-left:6px}
-#video{position:relative;aspect-ratio:16/9;background:#000}#video .off{visibility:hidden}#video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-#none{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;padding:16px}#none[hidden],#speeds[hidden]{display:none}#none a{background:var(--hit);color:#1c0400;font-weight:700;padding:13px 18px;border-radius:8px;text-decoration:none}
-#order{display:flex;gap:4px;margin:0;padding:10px 16px;background:var(--deep);list-style:none}
-#order li{flex:1;text-align:center;font-size:14px;line-height:1.3;padding:7px 2px;border-radius:6px;color:var(--soft);display:grid;place-content:center}
-#order li.on{background:var(--hit);color:#1c0400;font-weight:700}
-section{padding:14px 16px 0}
-h2{font-size:25px;line-height:1.25;margin:0 0 8px}p{margin:0 0 8px}.why{color:var(--soft);font-size:16px}
-.src{font-size:14px;color:var(--soft)}a{color:#fff}
-.row{display:flex;gap:8px;padding:10px 16px 0}
-button{flex:1;min-height:48px;border:0;border-radius:8px;background:var(--deep);color:#fff;font:inherit;font-weight:600;font-size:16px;line-height:1.2}
-button[aria-pressed=true]{background:#fff;color:var(--deep)}button.go{background:var(--hit);color:#1c0400}
-button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{opacity:.4}
-#clock{font-size:68px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:0 0 6px}#clock.rest{color:var(--hit)}
+:root{color-scheme:light;--ink:#1d1d1f;--soft:#6e6e73;--line:#d2d2d7;--fill:#f5f5f7;--blue:#0071e3}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:auto;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+nav{position:sticky;top:0;z-index:5;display:flex;background:#fff;border-bottom:1px solid var(--line);padding:0 12px}
+nav button{flex:1;min-height:50px;border:0;background:none;color:var(--soft);font:inherit;font-size:16px;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button[aria-current=page]{color:var(--ink);font-weight:600;border-color:var(--ink)}
+h1{font-size:34px;line-height:1.2;letter-spacing:-.02em;margin:0}h2{font-size:25px;line-height:1.28;letter-spacing:-.015em;margin:0}
+p{margin:0}.soft{color:var(--soft)}.small{font-size:14px}
+.pad{padding:0 20px}
+button,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.act{display:block;width:100%;min-height:52px;border:0;border-radius:26px;background:var(--blue);color:#fff;font:inherit;font-weight:600}
+.act.quiet{background:var(--fill);color:var(--ink)}.act:disabled{opacity:.35}
+.two{display:flex;gap:10px;padding:22px 20px 0}
+/* overview */
+#v-day{padding-top:28px}
+#bar{display:flex;gap:3px;margin:22px 0 8px;height:44px}#bar span{background:var(--fill);border-radius:6px;display:grid;place-content:center;font-size:12px;white-space:nowrap;color:var(--soft)}#bar .main{background:var(--ink);color:#fff}
+.part{margin-top:30px}.part>div{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px}.part h2{font-size:21px}
+.part ol{list-style:none;margin:0;padding:0}.part li{border-bottom:1px solid var(--fill)}
+.r{display:grid;grid-template-columns:34px 1fr auto;gap:2px 8px;width:100%;padding:13px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;align-items:baseline}
+.r b{font-weight:600}.r i{font-style:normal;color:var(--soft);font-variant-numeric:tabular-nums}.r .flow{grid-column:2/4;color:var(--soft);font-size:15px}.r .go{color:var(--blue);font-size:15px}
+.poses{grid-column:1/4;display:flex;margin-top:10px;background:var(--fill);border-radius:12px;padding:10px 4px 8px}.poses span{flex:1;text-align:center;font-size:13px;color:var(--soft)}.poses canvas{display:block;width:100%;height:112px}
+/* learn */
+#stage{position:relative;aspect-ratio:16/9;background:#000}#stage.fig{aspect-ratio:5/4;max-height:44vh;width:100%;background:var(--fill)}
+#stage .off{visibility:hidden}#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#fig{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#none{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:16px;color:#fff}#none a{background:#fff;color:var(--ink);font-weight:600;padding:12px 20px;border-radius:24px;text-decoration:none}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:3px;margin:12px 20px 0}.seg button{flex:1;min-height:42px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:15px}.seg button[aria-pressed=true]{background:#fff;font-weight:600;box-shadow:0 1px 3px #0002}
+#live{min-height:146px;padding:16px 20px 0}#live .who{font-size:14px;color:var(--blue);font-weight:600}#live .say{font-size:22px;line-height:1.4;font-weight:600;letter-spacing:-.01em}#live .see{margin-top:8px;color:var(--soft)}
+#lines{list-style:none;margin:10px 0 0;padding:0 12px}#lines button{display:grid;grid-template-columns:26px 1fr;width:100%;min-height:48px;align-items:center;border:0;border-radius:10px;background:none;color:var(--soft);font:inherit;font-size:18px;line-height:1.35;text-align:left;padding:9px 8px}
+#lines button.on{background:var(--fill);color:var(--ink);font-weight:600}#lines span{font-size:15px}
+#head{padding:18px 20px 0}#head p{margin-bottom:2px}
+#why{padding:12px 20px 0;color:var(--soft)}.src{padding:12px 20px 0;font-size:14px;color:var(--soft)}a{color:var(--blue)}
+#clock{font-size:92px;font-weight:600;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;padding:20px 20px 0}
+#steps3{display:flex;gap:4px;padding:16px 20px 0}#steps3 span{flex:1;font-size:14px;color:var(--soft);border-top:4px solid var(--fill);padding-top:6px}#steps3 .on{color:var(--ink);border-color:var(--blue);font-weight:600}
+#key{position:absolute;left:20px;bottom:10px;font-size:14px;color:var(--soft);pointer-events:none}#key b{color:var(--blue);font-weight:600}#key em{color:var(--ink);font-style:normal;font-weight:600}
 </style></head><body><main>
-<h1>전진 원투 한 라운드<small>시험판, 오늘 계획 아님</small></h1>
-<div id="video"><div id="none" hidden><p>이 화면에서는 영상이 바로 나오지 않아.<br>누르면 유튜브가 그 장면부터 열려.</p><a id="open2" target="_blank" rel="noopener">유튜브에서 이 장면 보기</a></div></div>
-<ol id="order" aria-label="반복할 순서"><li>왼발 딛고<br>잽</li><li>오른발<br>따라와 딛기</li><li>오른발 돌리며<br>투</li><li>양손<br>가드로</li></ol>
-<div class="row" id="speeds"><button data-r="0.25">아주 느리게</button><button data-r="0.5">느리게</button><button data-r="1">실제 속도</button></div>
-<section aria-live="polite"><p id="clock" hidden>3:00</p><h2 id="t"></h2><p id="do"></p><p class="why" id="why"></p><p class="src"><span id="src"></span> · <a id="open" target="_blank" rel="noopener">유튜브에서 열기</a></p></section>
-<div class="row"><button id="prev">이전</button><button id="next" class="go">다음</button></div>
+<nav aria-label="화면"><button data-v="day">오늘 개요</button><button data-v="learn">동작 배우기</button><button data-v="round">3분 라운드</button></nav>
+
+<div id="v-day" class="pad">
+<h1>68분, 12라운드</h1><p class="soft" style="margin-top:6px">하루 구성의 예시야. 지금은 섀도우 1라운드만 열어 볼 수 있어.</p>
+<div id="bar" role="img" aria-label="준비 8분, 줄넘기 8분, 섀도우 20분, 전환 4분, 샌드백 20분, 정리 8분"></div>
+<p class="small soft">한 라운드는 3분 운동, 1분 휴식</p>
+<div id="parts"></div>
+</div>
+
+<div id="v-work" hidden>
+<div id="head"><p class="small soft" id="count"></p><h2 id="t"></h2></div>
+<div style="height:14px"></div>
+<div id="stage"><canvas id="fig" aria-label="전진 원투를 반복하는 3D 인체. 좌우로 밀면 돌아가."></canvas><p id="key"><b>파랑 왼쪽</b> · <em>검정 오른쪽</em></p>
+<div id="none" hidden><p>이 화면에서는 영상이 바로 나오지 않아.<br>누르면 유튜브가 그 장면부터 열려.</p><a id="open2" target="_blank" rel="noopener">유튜브에서 이 장면 보기</a></div></div>
+<div class="seg" id="angles" role="group" aria-label="보는 방향"><button data-a="front">앞</button><button data-a="angle">비스듬히</button><button data-a="side">옆</button><button data-a="top">위</button></div>
+<div class="seg" id="speeds" role="group" aria-label="재생 속도"></div>
+<p id="clock" hidden>3:00</p><div id="steps3" hidden></div>
+<div id="live" aria-live="off"><p class="who" id="who"></p><p class="say" id="say"></p><p class="see" id="see"></p></div>
+<ol id="lines"></ol>
+<p id="why"></p>
+<p class="src" id="src"><span id="by"></span> · <a id="open" target="_blank" rel="noopener">유튜브에서 열기</a></p>
+<div class="two"><button class="act quiet" id="prev">이전</button><button class="act" id="next">다음</button></div>
+</div>
 </main>
+<script src="onetwo.js"></script>
 <script>
-{
-const CLIPS=[
- {v:'X98rAi3XjYI',a:31.5,b:33.1,r:.25,on:[0,1,2],t:'전체 순서를 먼저 봐',d:'왼발을 딛고 잽. 잽 손이 돌아오는 동안 오른발이 따라와. 그 발을 돌리며 투.',w:'두 펀치 사이에 멈추지 않아. 따라오는 발이 그 사이를 이어 줘.',s:'우치야마 다카시(전 세계 챔피언) 세미나'},
- {v:'X98rAi3XjYI',a:59.6,b:62.8,r:.5,on:[1,2],t:'이제 발만 봐',d:'왼발을 넓게 디딘 뒤 오른발을 끌어와 평소 발 너비로 돌아와. 그다음 오른발 뒤꿈치가 바깥으로 돌아.',w:'오른발이 뒤에 남으면 두 발 사이가 벌어져서, 그 발로 바닥을 밀며 돌기 어려워.',s:'우치야마 다카시 세미나, 느린 설명'},
- {v:'o3og9AGvqf8',a:308.4,b:311,r:.5,on:[2],t:'투를 칠 때 왼손은 볼 옆',d:'오른발이 디디면 오른손을 내. 당기던 왼손은 그동안 볼 옆까지 거둬. 오른발을 비틀며 허리와 어깨를 함께 돌려.',w:'여기서는 투를 치는 동안 왼손이 떨어지는지만 봐.',s:'이노우에 나오야 원투 레슨'},
- {v:'xpJgJ5O4p58',a:83,b:87.2,r:1,on:[3],t:'끝나면 이 가드로 돌아와',d:'오른손은 턱 옆으로 거두고, 볼 옆에 있던 왼손은 눈높이로 올려. 이 연습에서는 몸통을 세운 채 돌아와.',w:'맨손으로 보여 주는 기본 가드야.',s:'교구치 히로토(전 세계 챔피언) 원투 레슨'}
+const DAY=[
+ {n:'준비',m:8},
+ {n:'줄넘기',m:8,main:1,r:[['리듬','양발 → 한 발씩 → 앞뒤 교대'],['방향','앞 → 뒤 → 옆으로 이동']]},
+ {n:'섀도우',m:20,main:1,r:[['전진 원투','왼발 디디며 잽 → 오른발 따라오기 → 투 → 물러나기',1],['잽 다음 앞손 훅','잽 → 회수 → 훅'],['슬립 뒤 반격','슬립 → 투 → 옆으로'],['몸통과 머리','잽 → 오른 바디 → 가드'],['이어서','앞의 네 가지를 자유롭게']]},
+ {n:'전환',m:4},
+ {n:'샌드백',m:20,main:1,r:[['전진 원투','거리 맞추고 잽 → 투 → 물러나기'],['잽 다음 앞손 훅','잽 → 회수 → 훅'],['슬립 뒤 반격','슬립 → 투 → 옆으로'],['몸통과 머리','잽 → 오른 바디 → 가드'],['빠르게','짧게 몰아치고 가볍게 회복']]},
+ {n:'정리',m:8}];
+const U='우치야마 다카시(전 세계 챔피언) 세미나',I='이노우에 나오야 원투 레슨',K='교구치 히로토(전 세계 챔피언) 원투 레슨';
+// say: 선수의 말을 옮긴 자막, see: 해설, lines: 짧은 시범에서 순간마다 강조되는 해설
+const STEPS=[
+ {fig:1,r:1/3,t:'먼저 전체 흐름',lines:[[0,'왼발을 디디며 잽'],[17/60,'잽을 거두는 동안 오른발이 따라와 디뎌'],[25/60,'오른발을 돌리며 투'],[40/60,'두 손을 가드로'],[85/60,'오른발부터 물러나 제자리']],why:'위 설명을 누르면 그 동작에서 그림이 멈춰. 속도를 누르면 다시 움직여. 그림을 옆으로 밀면 돌려 볼 수 있어.'},
+ {v:'X98rAi3XjYI',a:31.5,b:33.1,r:.25,t:'실제로는 이렇게 이어져',s:U,lines:[[31.5,'가드에서 시작'],[31.8,'오른발로 밀고 왼발을 멀리 디뎌. 잽이 함께 나가'],[32.15,'잽을 거두는 동안 오른발이 끌려와'],[32.33,'오른발을 돌리며 투']],why:'발의 순서만 봐. 여기서는 잽을 칠 때 오른손이 가슴까지 내려와 있어. 손 위치는 뒤에 나오는 이노우에를 따라 해.'},
+ {v:'xpJgJ5O4p58',a:84,b:110.5,r:1,t:'잽은 뒷발로 밀면서',s:K,who:'교구치',cues:[
+  [84,'원투의 원을 칠 때는 먼저 뒷발로 밀고 들어갑니다.','뒷발이 먼저 밀고, 그 힘으로 앞발이 나가.'],
+  [91,'뒷발로 탁 밀고 들어가면서 앞발을 움직입니다.','오른손은 계속 턱 옆에 있어.'],
+  [97,'대략 20~30cm쯤 앞으로 나갑니다.','연습할 때는 이 보폭을 써. 우치야마는 더 멀리 들어가는 시범이야.'],
+  [102,'그와 동시에 왼손, 앞손 잽을 칩니다.','앞발과 잽이 따로 나가지 않는지 봐.']]},
+ {v:'X98rAi3XjYI',a:59.6,b:62.8,r:.5,t:'잽 다음, 오른발을 끌어와',s:U,lines:[[59.6,'평소 발 너비로 서 있어'],[59.8,'왼발을 크게 내디뎌'],[60.15,'오른발을 끌어와 평소 너비로'],[61.9,'오른발 뒤꿈치를 돌려. 이때 투가 나가']],why:'중간에 멈춘 것은 설명하느라 그런 거야. 칠 때는 멈추지 말고 이어 가. 오른발이 덜 따라오면 두 발이 벌어져서 바닥을 밀며 돌기 어려워.'},
+ {v:'o3og9AGvqf8',a:249,b:287,r:1,t:'잽을 거두면서 투',s:I,who:'이노우에',cues:[
+  [249,'다음은 원투입니다. 아까 그 잽에 맞춰서',''],
+  [253,'잽을 당기는 것과 동시에 오른손을 칩니다.','왼손이 다 돌아온 뒤에 오른손을 내면 늦어.'],
+  [258,'원, 투. 이때 중요한 것은',''],
+  [264,'왼손 잽을 거두는 것과 동시에 오른손을 내는 것.','왼손이 들어오고 오른손이 나가면서 엇갈려.'],
+  [271,'그리고 오른손만 내지 말고 어깨와 허리를 함께.','오른 어깨가 앞으로 나오는 것을 봐.'],
+  [280,'오른발로 비틀어서 허리와 어깨를 넣습니다.','허리를 짚으며 설명해. 비틀림은 오른발에서 시작해.']]},
+ {v:'xpJgJ5O4p58',a:271,b:311,r:1,t:'허리를 돌린다는 느낌이 안 올 때',s:K,who:'교구치',cues:[
+  [271,'다음은 뒷발로 차는데, 어떤 느낌인지 모르는 분이 많을 거예요.','투를 칠 때 오른발을 쓰는 법이야.'],
+  [279,'가랑이를 조이는 느낌입니다. 흔히 허리를 돌려 치라고 하지만',''],
+  [289,'그 말로는 잘 와닿지 않잖아요. 뒷발을 제대로 찼다면','오른 무릎이 왼 무릎 쪽으로 모이는 것을 봐.'],
+  [295.5,'앞발과 뒷발로 가랑이를 조이게 됩니다.','오른발 뒤꿈치도 함께 들리면서 돌아.'],
+  [299,'허리만 돌린다기보다, 두 다리 사이에 물건이 있다고 생각하고',''],
+  [305,'그 물건을 끼우는 느낌으로.','손을 내린 것은 다리를 보여 주려는 거야.']]},
+ {v:'o3og9AGvqf8',a:343,b:361.5,r:1,t:'안 치는 손은 볼 옆',s:I,who:'이노우에',cues:[
+  [343,'포인트는, 잽을 칠 때 오른손은 볼 옆.','왼손을 뻗어도 오른손은 볼에서 떨어지지 않아.'],
+  [350,'투를 칠 때는 왼손이 볼 옆.','뻗었던 왼손이 어느새 볼 옆에 와 있어.'],
+  [353.5,'원, 투. 이 왼손이 이렇게 내려가지 않게.','일부러 보여 주는 나쁜 예야. 왼손이 가슴 아래로 떨어졌어.'],
+  [357,'안 치는 손은 제대로 가드 자리로 가져옵니다.','다시 바른 자세야.']]},
+ {v:'o3og9AGvqf8',a:308.4,b:311.1,r:.5,t:'이노우에의 원투를 느리게',s:I,lines:[[308.4,'잽. 오른손은 볼 옆'],[309.1,'잽을 거두면서 몸이 돌기 시작해'],[309.9,'투. 왼손은 볼 옆에 돌아와 있어']],why:'제자리에서 보여 주는 시범이야. 손과 어깨만 봐.'},
+ {v:'xpJgJ5O4p58',a:66,b:84,r:1,t:'끝나면 이 자세로',s:K,who:'교구치',cues:[
+  [66,'원투의 기본 자세는',''],
+  [68.5,'오른손은 턱 옆, 왼손은 눈높이.','거리를 두고 서는 기본 가드야. 하이가드는 이보다 높아.'],
+  [74.5,'이쪽에서 보면 이런 모양입니다.','반대쪽에서 본 자세야.'],
+  [78.5,'이 높이에서 리듬을 탑니다.','리듬을 타도 두 손의 높이는 그대로야.']]}
 ];
 const ROUND=[
- {upto:60,c:1,r:.5,t:'천천히, 한 번씩',d:'천천히 전진 원투 한 번. 끝난 자세에서 오른발이 뒤에 남았는지 확인하고, 두 걸음 물러나 다시.'},
- {upto:120,c:0,r:.5,t:'멈추지 말고 이어서',d:'잽부터 투까지 끊지 말고 한 번. 가드하고 두 걸음 물러나 반복해. 발은 보지 말고 느낌으로 확인해.'},
- {upto:180,c:0,r:1,t:'빠르게',d:'빠르게 전진 원투, 양손 가드, 두 걸음 물러나기. 오른발이 뒤에 남기 시작하면 속도를 낮춰.'}
-];
-const $=i=>document.getElementById(i),P={};let i=0,cur=CLIPS[0],rate=.5,api=false,clockId=0,startAt=0;
-function play(c){if(!api)return;
- for(const k in P){const f=P[k].box;f.classList.toggle('off',k!==c.v);if(k!==c.v&&P[k].ok)P[k].y.pauseVideo()}
+ {upto:60,c:0,r:1/3,t:'천천히',d:'전진 원투 한 번, 가드, 물러나 제자리. 왼발은 20~30cm만 들어가. 투를 칠 때 오른발이 평소 발 너비까지 따라왔는지 확인해.'},
+ {upto:120,c:1,r:.5,t:'이어서',d:'잽부터 투까지 끊지 말고 한 번. 가드하고 물러나 반복해. 발은 보지 말고 느낌으로 확인해.'},
+ {upto:180,c:1,r:1,t:'빠르게',d:'빠르게 전진 원투, 양손 가드, 물러나기. 오른발이 덜 따라와 두 발이 벌어지면 속도를 낮춰.'}];
+
+const $=i=>document.getElementById(i),P={};
+let view='day',i=0,cur=null,rate=1,api=false,dead=false,clockId=0,startAt=0;
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+
+// ---------- 개요
+function poses(){const box=el('span','poses');for(const [t,n] of [[0,'가드'],[.25,'잽'],[.4,'오른발'],[.6,'투'],[1.52,'물러나기']]){const c=el('canvas'),o=el('span');c.dataset.t=t;o.append(c,document.createTextNode(n));box.append(o)}return box}
+const still=()=>{for(const c of document.querySelectorAll('.poses canvas'))draw(c,-1.5708,0,+c.dataset.t,false,[0,270,850],[1.34,1.85])};addEventListener('resize',still);
+for(const p of DAY){const s=el('span',p.main?'main':'',p.m>7?p.n:'');s.style.flex=p.m;$('bar').append(s);
+ const box=el('div','part'),h=el('div');h.append(el('h2','',p.n),el('span','soft',(p.r?p.r.length+'라운드 · ':'')+p.m+'분'));box.append(h);
+ if(p.r){const ol=el('ol');p.r.forEach((x,k)=>{const li=el('li'),b=el(x[2]?'button':'div','r');b.append(el('i','',k+1),el('b','',x[0]),el('span','go',x[2]?'배우기':''),el('span','flow',x[1]));if(x[2])b.onclick=()=>go('learn',0);if(x[2])b.append(poses());li.append(b);ol.append(li)});box.append(ol)}
+ $('parts').append(box)}
+
+// ---------- 3D
+const cv=$('fig'),COL={l:'#0071e3',L:'#0058b0',r:'#3a3a3c',R:'#1d1d1f',b:'#c7c7cc',p:'#aeaeb2',h:'#e3c4a8',e:'#1d1d1f',t:'#8e8e93'};
+const ANG={front:[0,.06],angle:[-.8,.12],side:[-1.5708,.06],top:[-Math.PI,1.5]};
+let yaw=-.8,tilt=.12,toYaw=-.8,toTilt=.12,ft=0,hold=false,last=0;
+function setAngle(k){[toYaw,toTilt]=ANG[k];mark('angles','a',k)}
+function mark(id,key,val){for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset[key]==val)}
+function draw(cv,yaw,tilt,ft,grid,C=[-60,180,860],fit=[1.75,2.02]){const cx=cv.getContext('2d'),w=cv.clientWidth,h=cv.clientHeight,d=Math.min(3,devicePixelRatio||1);if(!w)return;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+ cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,w,h);
+ const F=MOTION.frames,n=F.length,x=(ft*MOTION.fps)%n,a=F[Math.floor(x)],b=F[(Math.floor(x)+1)%n],u=x%1,S=Math.min(w/fit[0],h/fit[1])/1000,cy=Math.cos(yaw),sy=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt);
+ // 앞이 -y, 오른쪽이 +x, 위가 +z(mm). yaw 0은 상대가 보는 방향
+ const prj=(X,Y,Z)=>{X-=C[0];Y-=C[1];Z-=C[2];const r=-X*cy-Y*sy,f=-Y*cy+X*sy;return[w/2+r*S,h/2-(Z*ct-f*st)*S,f*ct+Z*st]};
+ if(grid){cx.strokeStyle='#d2d2d7';cx.lineWidth=1;cx.beginPath();for(let g=-900;g<=900;g+=300){let p=prj(C[0]+g,C[1]-900,0),q=prj(C[0]+g,C[1]+900,0);cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);p=prj(C[0]-900,C[1]+g,0);q=prj(C[0]+900,C[1]+g,0);cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1])}cx.stroke()}
+ const it=MOTION.parts.map(([k,r],m)=>{const v=j=>a[m*6+j]*(1-u)+b[m*6+j]*u,p=prj(v(0),v(1),v(2)),q=prj(v(3),v(4),v(5));return{k,r:r*S,p,q,z:Math.max(p[2],q[2])+r}}).sort((m,o)=>m.z-o.z);
+ cx.lineCap='round';for(const {k,r,p,q} of it){const line=(c,wd)=>{cx.strokeStyle=c;cx.lineWidth=wd;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0]+.01,q[1]);cx.stroke()};line('#f5f5f7',2*r+(grid?3:1.5));line(COL[k],2*r)}}
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(cur?.fig&&view!=='day'){if(!hold)ft=(ft+dt*rate)%(MOTION.frames.length/MOTION.fps);const e=1-Math.exp(-dt*10);yaw+=(toYaw-yaw)*e;tilt+=(toTilt-tilt)*e;draw(cv,yaw,tilt,ft,true);lit(ft)}requestAnimationFrame(loop)}
+let drag=null;cv.onpointerdown=e=>{drag=[e.clientX,toYaw];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag){toYaw=yaw=drag[1]+(e.clientX-drag[0])*.012;mark('angles','a','')}};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+
+// ---------- 영상
+function play(c){for(const k in P){P[k].box.classList.toggle('off',c.fig||k!==c.v);if((c.fig||k!==c.v)&&P[k].ok)P[k].y.pauseVideo()}
+ $('none').hidden=!(dead&&!c.fig);if(c.fig||!api)return;
  const q=P[c.v];if(q){if(q.ok){q.y.seekTo(c.a,true);q.y.playVideo()}return}
- const box=document.createElement('div'),el=document.createElement('div');box.append(el);$('video').prepend(box);const n=P[c.v]={box,ok:false};
- n.y=new YT.Player(el,{width:'100%',height:'100%',videoId:c.v,playerVars:{start:Math.floor(c.a),playsinline:1,rel:0,mute:1,autoplay:1,controls:0,origin:location.origin},
-  events:{onReady(){n.ok=true;seen();n.y.mute();if(cur.v!==c.v)n.y.pauseVideo()},onError:()=>{if(cur.v===c.v)fail()},
-   onStateChange(e){if(cur.v!==c.v)return;if(e.data===1){seen();n.y.setPlaybackRate(rate)}if(e.data===0)n.y.seekTo(cur.a,true)}}})}
-const seen=()=>{$('none').hidden=true;$('speeds').hidden=false};
-const link=c=>`https://www.youtube.com/watch?v=${c.v}&t=${Math.floor(c.a)}s`;
-function speed(r){rate=r;for(const b of document.querySelectorAll('#speeds button'))b.setAttribute('aria-pressed',+b.dataset.r===r);const q=P[cur.v];if(q?.ok)q.y.setPlaybackRate(r)}
-function clip(c){cur=c;$('src').textContent=c.s;$('open').href=$('open2').href=link(c);[...$('order').children].forEach((e,k)=>e.classList.toggle('on',c.on.includes(k)));
- speed(c.r);play(c)}
-function say(t,d,w){$('t').textContent=t;$('do').textContent=d;$('why').textContent=w||''}
-function show(n){stop();i=n;const last=i===CLIPS.length;$('clock').hidden=!last;$('prev').disabled=i===0;$('next').textContent=last?'라운드 시작':i===CLIPS.length-1?'3분 라운드로':'다음';
- if(last){$('clock').textContent='3:00';$('clock').className='';clip(CLIPS[0]);say('3분 라운드','1분마다 할 일이 바뀌어. 화면이 알아서 넘어가.','1분씩 나눈 것은 영상 내용이 아니라 코칭 제안이야.')}
- else{const c=CLIPS[i];clip(c);say(c.t,c.d,c.w)}}
+ const box=el('div'),e=el('div');box.append(e);$('stage').prepend(box);const n=P[c.v]={box,ok:false};
+ n.y=new YT.Player(e,{width:'100%',height:'100%',videoId:c.v,playerVars:{start:Math.floor(c.a),playsinline:1,rel:0,mute:1,autoplay:1,controls:0,cc_load_policy:0,origin:location.origin},
+  events:{onReady(){n.ok=true;n.y.mute();if(cur.v!==c.v)n.y.pauseVideo()},onError(){if(cur.v===c.v)$('none').hidden=false},
+   onStateChange(ev){if(cur.v!==c.v)return;if(ev.data===1){$('none').hidden=true;n.y.setPlaybackRate(rate)}if(ev.data===0)n.y.seekTo(cur.a,true)}}})}
+setInterval(()=>{const q=cur&&P[cur.v];if(view==='day'||!q?.ok||q.y.getPlayerState()!==1)return;const t=q.y.getCurrentTime();if(t>=cur.b||t<cur.a-1.5)q.y.seekTo(cur.a,true);else lit(t)},50);
+
+// ---------- 자막과 해설
+let litKey='';
+function lit(t){const L=cur.cues||cur.lines;let k=0;L.forEach((x,m)=>{if(t>=x[0]-.02)k=m});const key=i+view+k;if(key===litKey)return;litKey=key;
+ if(cur.cues){$('say').textContent=L[k][1];$('see').textContent=L[k][2]}else[...$('lines').children].forEach((li,m)=>li.firstChild.classList.toggle('on',m===k))}
+function speed(r){rate=r;const q=P[cur.v];if(q?.ok)q.y.setPlaybackRate(r);mark('speeds','r',r)}
+function clip(c,quiet){cur=c;litKey='';hold=false;ft=0;const f=!!c.fig;$('stage').classList.toggle('fig',f);cv.hidden=!f;$('key').hidden=!f;$('angles').hidden=!f;
+ $('speeds').replaceChildren(...(f?[[1/3,'레슨 속도'],[1,'실제 속도']]:c.cues?[[.5,'느리게'],[.75,'조금 느리게'],[1,'원래 속도']]:[[.25,'아주 느리게'],[.5,'느리게'],[1,'원래 속도']]).map(([r,n])=>{const b=el('button','',n);b.dataset.r=r;b.onclick=()=>{hold=false;speed(r);if(P[cur.v]?.ok)P[cur.v].y.playVideo()};return b}));
+ $('live').hidden=!c.cues||quiet;$('lines').hidden=!c.lines||quiet;$('who').textContent=c.who?c.who+'의 말':'';
+ $('lines').replaceChildren(...(c.lines||[]).map(([t,s],k)=>{const li=el('li'),b=el('button');b.append(el('span','',k+1),document.createTextNode(s));b.onclick=()=>{if(f){ft=[.25,.4,.6,.85,1.6][k];hold=true;lit(ft)}else if(P[c.v]?.ok){P[c.v].y.seekTo(t,true);P[c.v].y.playVideo()}};li.append(b);return li}));
+ $('src').hidden=f;if(!f){$('by').textContent=c.s;$('open').href=$('open2').href=`https://www.youtube.com/watch?v=${c.v}&t=${Math.floor(c.a)}s`}
+ speed(c.r);lit(f?0:c.a);play(c)}
+
+// ---------- 화면 이동
+function go(v,n){stop();view=v;for(const b of document.querySelectorAll('nav button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+ $('v-day').hidden=v!=='day';$('v-work').hidden=v==='day';$('clock').hidden=$('steps3').hidden=v!=='round';
+ if(v==='day')still();if(v==='day')for(const k in P)if(P[k].ok)P[k].y.pauseVideo();
+ if(v==='learn')show(n??i);if(v==='round')ready();scrollTo(0,0)}
+function show(n){i=n;const c=STEPS[i];$('count').textContent=`섀도우 1라운드 · ${i+1}/${STEPS.length}`;$('t').textContent=c.t;$('why').textContent=c.why||'';clip(c);
+ $('prev').disabled=i===0;$('prev').textContent='이전';$('next').textContent=i===STEPS.length-1?'3분 라운드로':'다음'}
+function part(p){[...$('steps3').children].forEach((e,k)=>e.classList.toggle('on',k===p));const x=ROUND[p];$('t').textContent=x.t;$('why').textContent=x.d;clip(STEPS[x.c],true);speed(x.r)}
+$('steps3').append(...ROUND.map((x,k)=>el('span','',`${k+1}분째 ${x.t}`)));
+function ready(){part(0);$('clock').textContent='3:00';$('count').textContent='섀도우 1라운드 · 3분 운동, 1분 휴식';$('prev').disabled=false;$('prev').textContent='동작 다시 보기';$('next').textContent='라운드 시작'}
 function stop(){clearInterval(clockId);clockId=0}
-function run(){let part=-1;startAt=Date.now();$('next').textContent='처음부터 다시';
- const tick=()=>{const s=Math.floor((Date.now()-startAt)/1000),left=Math.max(0,180-s);$('clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
-  if(!left){stop();$('clock').className='rest';say('끝. 1분 쉬어','쉬면서 떠올려 봐. 투를 칠 때 오른발이 뒤에 남은 적이 있었어?');return}
-  const p=ROUND.findIndex(x=>s<x.upto);if(p!==part){part=p;const x=ROUND[p];clip(CLIPS[x.c]);speed(x.r);say(x.t,x.d)}};
- stop();$('clock').className='';tick();clockId=setInterval(tick,250)}
-$('prev').onclick=()=>show(i-1);$('next').onclick=()=>i===CLIPS.length?run():show(i+1);
-$('speeds').onclick=e=>{const r=e.target.dataset.r;if(r){speed(+r);if(P[cur.v]?.ok)P[cur.v].y.playVideo()}};
-const fail=()=>{$('none').hidden=false;$('speeds').hidden=true};
-window.onYouTubeIframeAPIReady=()=>{api=true;play(cur)};
-setInterval(()=>{const q=P[cur.v];if(!q?.ok||q.y.getPlayerState()!==1)return;const t=q.y.getCurrentTime();if(t>=cur.b||t<cur.a-1.5)q.y.seekTo(cur.a,true)},50);
-show(0);
-const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=fail;document.body.append(s);setTimeout(()=>{if(!Object.values(P).some(q=>q.ok))fail()},20000);
-}
+let rest=false;
+function run(){let p=-1;rest=false;startAt=Date.now();$('next').textContent='처음부터 다시';stop();
+ const tick=()=>{const s=Math.floor((Date.now()-startAt)/1000),left=(s<180?180:240)-s;$('clock').textContent=Math.floor(Math.max(0,left)/60)+':'+String(Math.max(0,left)%60).padStart(2,'0');
+  if(s>=240){stop();$('t').textContent='한 라운드 끝';$('why').textContent='';return}
+  if(s>=180){if(!rest){rest=true;$('t').textContent='1분 휴식';$('why').textContent='투를 칠 때 두 발이 벌어진 적이 있었는지 떠올려 봐.'}return}
+  const k=ROUND.findIndex(x=>s<x.upto);if(k!==p){p=k;part(k)}};
+ tick();clockId=setInterval(tick,250)}
+$('prev').onclick=()=>view==='round'?go('learn',0):(show(i-1),scrollTo(0,0));
+$('next').onclick=()=>{if(view==='round')return run();if(i===STEPS.length-1)return go('round');show(i+1);scrollTo(0,0)};
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>go(b.dataset.v);
+for(const b of $('angles').children)b.onclick=()=>setAngle(b.dataset.a);
+const fail=()=>{dead=true;if(cur&&!cur.fig)$('none').hidden=false};
+window.onYouTubeIframeAPIReady=()=>{api=true;if(cur&&view!=='day')play(cur)};
+setAngle('angle');go('day');requestAnimationFrame(loop);
+const s=el('script');s.src='https://www.youtube.com/iframe_api';s.onerror=fail;document.body.append(s);setTimeout(()=>{if(!api)fail()},20000);
 </script></body></html>
