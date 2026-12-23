@@ -31,11 +31,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 .r b{font-weight:600}.r i{font-style:normal;color:var(--soft);font-variant-numeric:tabular-nums}.r .flow{grid-column:2/4;color:var(--soft);font-size:15px}.r .go{color:var(--blue);font-size:15px}
 .poses{grid-column:1/4;display:flex;margin-top:10px;background:var(--fill);border-radius:12px;padding:10px 4px 8px}.poses span{flex:1;text-align:center;font-size:13px;color:var(--soft)}.poses canvas{display:block;width:100%;height:112px}
 /* learn */
-#stage{position:relative;aspect-ratio:16/9;background:#000}#stage.fig{aspect-ratio:5/4;max-height:44vh;width:100%;background:var(--fill)}
+#stage{position:relative;aspect-ratio:16/9;background:#000}#stage.fig{aspect-ratio:1/1;max-height:44vh;width:100%;background:var(--fill)}
 #stage .off{visibility:hidden}#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-#fig{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#fig{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #none{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:16px;color:#fff}#none a{background:#fff;color:var(--ink);font-weight:600;padding:12px 20px;border-radius:24px;text-decoration:none}
 .seg{display:flex;background:var(--fill);border-radius:10px;padding:3px;margin:12px 20px 0}.seg button{flex:1;min-height:42px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:15px}.seg button[aria-pressed=true]{background:#fff;font-weight:600;box-shadow:0 1px 3px #0002}
+#angles{flex-wrap:wrap}#angles button{flex:1 0 25%}
+#now{padding:12px 20px 0;font-size:20px;line-height:1.35;font-weight:600;min-height:66px}
+#scrub{display:flex;gap:10px;align-items:center;margin:12px 20px 0}#scrub input{flex:1;height:32px;accent-color:var(--blue);margin:0}#scrub button{padding:0 14px;min-height:44px;border:0;border-radius:22px;background:var(--fill);color:var(--ink);font:inherit;font-size:15px;font-weight:600}
 #live{min-height:146px;padding:16px 20px 0}#live .who{font-size:14px;color:var(--blue);font-weight:600}#live .say{font-size:22px;line-height:1.4;font-weight:600;letter-spacing:-.01em}#live .see{margin-top:8px;color:var(--soft)}
 #lines{list-style:none;margin:10px 0 0;padding:0 12px}#lines button{display:grid;grid-template-columns:26px 1fr;width:100%;min-height:48px;align-items:center;border:0;border-radius:10px;background:none;color:var(--soft);font:inherit;font-size:18px;line-height:1.35;text-align:left;padding:9px 8px}
 #lines button.on{background:var(--fill);color:var(--ink);font-weight:600}#lines span{font-size:15px}
@@ -43,7 +46,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 #why{padding:12px 20px 0;color:var(--soft)}.src{padding:12px 20px 0;font-size:14px;color:var(--soft)}a{color:var(--blue)}
 #clock{font-size:92px;font-weight:600;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;padding:20px 20px 0}
 #steps3{display:flex;gap:4px;padding:16px 20px 0}#steps3 span{flex:1;font-size:14px;color:var(--soft);border-top:4px solid var(--fill);padding-top:6px}#steps3 .on{color:var(--ink);border-color:var(--blue);font-weight:600}
-#key{position:absolute;left:20px;bottom:10px;font-size:14px;color:var(--soft);pointer-events:none}#key b{color:var(--blue);font-weight:600}#key em{color:var(--ink);font-style:normal;font-weight:600}
+#key{position:absolute;left:20px;top:10px;font-size:14px;color:var(--soft);pointer-events:none}#key b{color:var(--blue);font-weight:600}#key em{color:var(--ink);font-style:normal;font-weight:600}
 </style></head><body><main>
 <nav aria-label="화면"><button data-v="day">오늘 개요</button><button data-v="learn">동작 배우기</button><button data-v="round">3분 라운드</button></nav>
 
@@ -57,9 +60,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <div id="v-work" hidden>
 <div id="head"><p class="small soft" id="count"></p><h2 id="t"></h2></div>
 <div style="height:14px"></div>
-<div id="stage"><canvas id="fig" aria-label="전진 원투를 반복하는 3D 인체. 좌우로 밀면 돌아가."></canvas><p id="key"><b>파랑 왼쪽</b> · <em>검정 오른쪽</em></p>
+<div id="stage"><canvas id="fig" aria-label="전진 원투를 반복하는 3D 인체. 손가락으로 밀면 위아래와 좌우로 돌아가고, 두 손가락으로 벌리면 커져."></canvas><p id="key"><b>파랑 왼쪽</b> · <em>검정 오른쪽</em></p>
 <div id="none" hidden><p>이 화면에서는 영상이 바로 나오지 않아.<br>누르면 유튜브가 그 장면부터 열려.</p><a id="open2" target="_blank" rel="noopener">유튜브에서 이 장면 보기</a></div></div>
-<div class="seg" id="angles" role="group" aria-label="보는 방향"><button data-a="front">앞</button><button data-a="angle">비스듬히</button><button data-a="side">옆</button><button data-a="top">위</button></div>
+<p id="now"></p>
+<div id="scrub"><button id="hold">멈춤</button><input id="time" type="range" min="0" max="1" step="1" aria-label="동작을 앞뒤로 넘기기"><button id="tempo">레슨 속도</button></div>
+<div class="seg" id="angles" role="group" aria-label="보는 방향"><button data-a="front">앞</button><button data-a="back">뒤</button><button data-a="left">왼쪽</button><button data-a="right">오른쪽</button><button data-a="top">위</button><button data-a="under">아래</button><button data-a="angle">비스듬히</button><button data-a="quad">네 방향</button></div>
+<div class="seg" id="zooms" role="group" aria-label="크기"><button data-z="body">온몸</button><button data-z="arms">손과 상체</button><button data-z="feet">발</button></div>
 <div class="seg" id="speeds" role="group" aria-label="재생 속도"></div>
 <p id="clock" hidden>3:00</p><div id="steps3" hidden></div>
 <div id="live" aria-live="off"><p class="who" id="who"></p><p class="say" id="say"></p><p class="see" id="see"></p></div>
@@ -81,7 +87,7 @@ const DAY=[
 const U='우치야마 다카시(전 세계 챔피언) 세미나',I='이노우에 나오야 원투 레슨',K='교구치 히로토(전 세계 챔피언) 원투 레슨';
 // say: 선수의 말을 옮긴 자막, see: 해설, lines: 짧은 시범에서 순간마다 강조되는 해설
 const STEPS=[
- {fig:1,r:1/3,t:'먼저 전체 흐름',lines:[[0,'왼발을 디디며 잽'],[17/60,'잽을 거두는 동안 오른발이 따라와 디뎌'],[25/60,'오른발을 돌리며 투'],[40/60,'두 손을 가드로'],[85/60,'오른발부터 물러나 제자리']],why:'위 설명을 누르면 그 동작에서 그림이 멈춰. 속도를 누르면 다시 움직여. 그림을 옆으로 밀면 돌려 볼 수 있어.'},
+ {fig:1,r:1/3,t:'먼저 전체 흐름',lines:[[0,'왼발을 디디며 잽'],[17/60,'잽을 거두는 동안 오른발이 따라와 디뎌'],[25/60,'오른발을 돌리며 투'],[40/60,'두 손을 가드로'],[85/60,'오른발부터 물러나 제자리']],why:'위 설명을 누르면 그 동작에서 그림이 멈춰. 재생을 누르면 다시 움직여. 그림은 손가락으로 밀어 상하좌우로 돌리고, 두 손가락으로 벌려 키워. 따라 할 때는 뒤에서 보면 왼손과 오른손이 너와 같은 쪽이야.'},
  {v:'X98rAi3XjYI',a:31.5,b:33.1,r:.25,t:'실제로는 이렇게 이어져',s:U,lines:[[31.5,'가드에서 시작'],[31.8,'오른발로 밀고 왼발을 멀리 디뎌. 잽이 함께 나가'],[32.15,'잽을 거두는 동안 오른발이 끌려와'],[32.33,'오른발을 돌리며 투']],why:'발의 순서만 봐. 여기서는 잽을 칠 때 오른손이 가슴까지 내려와 있어. 손 위치는 뒤에 나오는 이노우에를 따라 해.'},
  {v:'xpJgJ5O4p58',a:84,b:110.5,r:1,t:'잽은 뒷발로 밀면서',s:K,who:'교구치',cues:[
   [84,'원투의 원을 칠 때는 먼저 뒷발로 밀고 들어갑니다.','뒷발이 먼저 밀고, 그 힘으로 앞발이 나가.'],
@@ -134,20 +140,36 @@ for(const p of DAY){const s=el('span',p.main?'main':'',p.m>7?p.n:'');s.style.fle
 
 // ---------- 3D
 const cv=$('fig'),COL={l:'#0071e3',L:'#0058b0',r:'#3a3a3c',R:'#1d1d1f',b:'#c7c7cc',p:'#aeaeb2',h:'#e3c4a8',e:'#1d1d1f',t:'#8e8e93'};
-const ANG={front:[0,.06],angle:[-.8,.12],side:[-1.5708,.06],top:[-Math.PI,1.5]};
-let yaw=-.8,tilt=.12,toYaw=-.8,toTilt=.12,ft=0,hold=false,last=0;
-function setAngle(k){[toYaw,toTilt]=ANG[k];mark('angles','a',k)}
+const ANG={front:[0,.06],back:[Math.PI,.12],left:[-1.5708,.06],right:[1.5708,.06],top:[Math.PI,1.5],under:[0,-1.5],angle:[-.8,.16]};
+let yaw=-.8,tilt=.12,toYaw=-.8,toTilt=.12,ft=0,hold=false,last=0,quad=false,zoom=1,C0=[-60,180,860],mid=[...C0],toMid=[...C0],toZoom=1,legs=false;
+const ZOOM={body:[1,[-60,180,860]],arms:[1.75,[-40,60,1330]],feet:[1.45,[-20,500,300]]};
+function setZoom(k){const [z,c]=ZOOM[k];toZoom=z;toMid=[...c];legs=k==='feet';mark('zooms','z',k)}
+const near=(a,b)=>b+Math.atan2(Math.sin(a-b),Math.cos(a-b));
+function setAngle(k){quad=k==='quad';$('key').style.visibility=quad?'hidden':'';if(!quad){const [y,t]=ANG[k];toYaw=near(y,yaw);toTilt=t}mark('angles','a',k)}
 function mark(id,key,val){for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset[key]==val)}
-function draw(cv,yaw,tilt,ft,grid,C=[-60,180,860],fit=[1.75,2.02]){const cx=cv.getContext('2d'),w=cv.clientWidth,h=cv.clientHeight,d=Math.min(3,devicePixelRatio||1);if(!w)return;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
- cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,w,h);
+function draw(cv,yaw,tilt,ft,grid,C=[-60,180,860],fit=[1.75,2.02],box,legs){const cx=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,[bx,by,w,h]=box||[0,0,W,H],d=Math.min(3,devicePixelRatio||1);if(!w)return;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+ cx.setTransform(d,0,0,d,bx*d,by*d);cx.clearRect(0,0,w,h);cx.save();cx.beginPath();cx.rect(0,0,w,h);cx.clip();
  const F=MOTION.frames,n=F.length,x=(ft*MOTION.fps)%n,a=F[Math.floor(x)],b=F[(Math.floor(x)+1)%n],u=x%1,S=Math.min(w/fit[0],h/fit[1])/1000,cy=Math.cos(yaw),sy=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt);
  // 앞이 -y, 오른쪽이 +x, 위가 +z(mm). yaw 0은 상대가 보는 방향
  const prj=(X,Y,Z)=>{X-=C[0];Y-=C[1];Z-=C[2];const r=-X*cy-Y*sy,f=-Y*cy+X*sy;return[w/2+r*S,h/2-(Z*ct-f*st)*S,f*ct+Z*st]};
  if(grid){cx.strokeStyle='#d2d2d7';cx.lineWidth=1;cx.beginPath();for(let g=-900;g<=900;g+=300){let p=prj(C[0]+g,C[1]-900,0),q=prj(C[0]+g,C[1]+900,0);cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);p=prj(C[0]-900,C[1]+g,0);q=prj(C[0]+900,C[1]+g,0);cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1])}cx.stroke()}
- const it=MOTION.parts.map(([k,r],m)=>{const v=j=>a[m*6+j]*(1-u)+b[m*6+j]*u,p=prj(v(0),v(1),v(2)),q=prj(v(3),v(4),v(5));return{k,r:r*S,p,q,z:Math.max(p[2],q[2])+r}}).sort((m,o)=>m.z-o.z);
- cx.lineCap='round';for(const {k,r,p,q} of it){const line=(c,wd)=>{cx.strokeStyle=c;cx.lineWidth=wd;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0]+.01,q[1]);cx.stroke()};line('#f5f5f7',2*r+(grid?3:1.5));line(COL[k],2*r)}}
-function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(cur?.fig&&view!=='day'){if(!hold)ft=(ft+dt*rate)%(MOTION.frames.length/MOTION.fps);const e=1-Math.exp(-dt*10);yaw+=(toYaw-yaw)*e;tilt+=(toTilt-tilt)*e;draw(cv,yaw,tilt,ft,true);lit(ft)}requestAnimationFrame(loop)}
-let drag=null;cv.onpointerdown=e=>{drag=[e.clientX,toYaw];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag){toYaw=yaw=drag[1]+(e.clientX-drag[0])*.012;mark('angles','a','')}};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+ const seen=m=>!legs||(m=(m-9)%11,m>(Math.abs(tilt)>.9?6:5));
+ const it=MOTION.parts.map(([k,r],m)=>{if(legs&&m<9||!seen(m))return;const v=j=>a[m*6+j]*(1-u)+b[m*6+j]*u,p=prj(v(0),v(1),v(2)),q=prj(v(3),v(4),v(5));return{k,r:r*S,p,q,z:Math.max(p[2],q[2])+r}}).filter(Boolean).sort((m,o)=>m.z-o.z);
+ cx.lineCap='round';for(const {k,r,p,q} of it){const line=(c,wd)=>{cx.strokeStyle=c;cx.lineWidth=wd;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0]+.01,q[1]);cx.stroke()};line('#f5f5f7',2*r+(grid?3:1.5));line(COL[k],2*r)}cx.restore()}
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(cur?.fig&&view!=='day'){if(!hold)ft=(ft+dt*rate)%(MOTION.frames.length/MOTION.fps);const e=1-Math.exp(-dt*10);yaw+=(toYaw-yaw)*e;tilt+=(toTilt-tilt)*e;zoom+=(toZoom-zoom)*e;mid=mid.map((v,k)=>v+(toMid[k]-v)*e);view3d();lit(ft);if(!hold)$('time').value=Math.round(ft*MOTION.fps)}requestAnimationFrame(loop)}
+const QUAD=[['front','앞'],['left','왼쪽'],['back','뒤'],['top','위']];
+function view3d(){const w=cv.clientWidth,h=cv.clientHeight,f=[1.75/zoom,2.02/zoom];if(!quad)return draw(cv,yaw,tilt,ft,true,mid,f,0,legs);
+ QUAD.forEach(([k,n],q)=>{const b=[q%2*w/2,(q>>1)*h/2,w/2,h/2];draw(cv,...ANG[k],ft,true,mid,f,b,legs);
+  const cx=cv.getContext('2d');cx.fillStyle='#6e6e73';cx.font='14px -apple-system,sans-serif';cx.fillText(n,12,22);cx.strokeStyle='#d2d2d7';cx.lineWidth=1;cx.strokeRect(0,0,w/2,h/2)})}
+const fingers=new Map();let pinch=0;
+cv.onpointerdown=e=>{fingers.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);pinch=0};
+cv.onpointermove=e=>{const a=fingers.get(e.pointerId);if(!a)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];fingers.set(e.pointerId,[e.clientX,e.clientY]);
+ if(fingers.size>1){const [p,q]=[...fingers.values()],g=Math.hypot(p[0]-q[0],p[1]-q[1]);if(pinch){toZoom=zoom=Math.min(4,Math.max(.8,zoom*g/pinch));legs||mark('zooms','z','')}pinch=g;return}
+ if(quad||Math.abs(dx)+Math.abs(dy)===0)return;toYaw=yaw=yaw+dx*.012;toTilt=tilt=Math.min(1.5,Math.max(-1.5,tilt+dy*.012));mark('angles','a','')};
+cv.onpointerup=cv.onpointercancel=e=>{fingers.delete(e.pointerId);pinch=0};
+cv.onwheel=e=>{e.preventDefault();toZoom=Math.min(4,Math.max(.8,toZoom*Math.exp(-e.deltaY*.0012)));legs||mark('zooms','z','')};
+function setHold(on){hold=on;$('hold').textContent=on?'재생':'멈춤'}
+$('tempo').onclick=()=>speed(rate===1?1/3:1);$('hold').onclick=()=>setHold(!hold);$('time').max=MOTION.frames.length-1;$('time').oninput=()=>{setHold(true);ft=$('time').value/MOTION.fps;lit(ft)};
 
 // ---------- 영상
 function play(c){for(const k in P){P[k].box.classList.toggle('off',c.fig||k!==c.v);if((c.fig||k!==c.v)&&P[k].ok)P[k].y.pauseVideo()}
@@ -161,13 +183,13 @@ setInterval(()=>{const q=cur&&P[cur.v];if(view==='day'||!q?.ok||q.y.getPlayerSta
 
 // ---------- 자막과 해설
 let litKey='';
-function lit(t){const L=cur.cues||cur.lines;let k=0;L.forEach((x,m)=>{if(t>=x[0]-.02)k=m});const key=i+view+k;if(key===litKey)return;litKey=key;
- if(cur.cues){$('say').textContent=L[k][1];$('see').textContent=L[k][2]}else[...$('lines').children].forEach((li,m)=>li.firstChild.classList.toggle('on',m===k))}
-function speed(r){rate=r;const q=P[cur.v];if(q?.ok)q.y.setPlaybackRate(r);mark('speeds','r',r)}
-function clip(c,quiet){cur=c;litKey='';hold=false;ft=0;const f=!!c.fig;$('stage').classList.toggle('fig',f);cv.hidden=!f;$('key').hidden=!f;$('angles').hidden=!f;
- $('speeds').replaceChildren(...(f?[[1/3,'레슨 속도'],[1,'실제 속도']]:c.cues?[[.5,'느리게'],[.75,'조금 느리게'],[1,'원래 속도']]:[[.25,'아주 느리게'],[.5,'느리게'],[1,'원래 속도']]).map(([r,n])=>{const b=el('button','',n);b.dataset.r=r;b.onclick=()=>{hold=false;speed(r);if(P[cur.v]?.ok)P[cur.v].y.playVideo()};return b}));
+function lit(t){const L=cur.cues||cur.lines;let k=0;L.forEach((x,m)=>{if(t>=x[0]-(cur.fig?0:.02))k=m});const key=i+view+k;if(key===litKey)return;litKey=key;
+ if(cur.cues){$('say').textContent=L[k][1];$('see').textContent=L[k][2]}else{if(cur.fig)$('now').textContent=L[k][1];[...$('lines').children].forEach((li,m)=>li.firstChild.classList.toggle('on',m===k))}}
+function speed(r){rate=r;$('tempo').textContent=r===1?'실제 속도':'레슨 속도';const q=P[cur.v];if(q?.ok)q.y.setPlaybackRate(r);mark('speeds','r',r)}
+function clip(c,quiet){cur=c;litKey='';setHold(false);ft=0;const f=!!c.fig;$('stage').classList.toggle('fig',f);cv.hidden=!f;$('key').hidden=!f;$('angles').hidden=$('zooms').hidden=$('scrub').hidden=$('now').hidden=!f;$('speeds').hidden=f;
+ $('speeds').replaceChildren(...(f?[[1/3,'레슨 속도'],[1,'실제 속도']]:c.cues?[[.5,'느리게'],[.75,'조금 느리게'],[1,'원래 속도']]:[[.25,'아주 느리게'],[.5,'느리게'],[1,'원래 속도']]).map(([r,n])=>{const b=el('button','',n);b.dataset.r=r;b.onclick=()=>{setHold(false);speed(r);if(P[cur.v]?.ok)P[cur.v].y.playVideo()};return b}));
  $('live').hidden=!c.cues||quiet;$('lines').hidden=!c.lines||quiet;$('who').textContent=c.who?c.who+'의 말':'';
- $('lines').replaceChildren(...(c.lines||[]).map(([t,s],k)=>{const li=el('li'),b=el('button');b.append(el('span','',k+1),document.createTextNode(s));b.onclick=()=>{if(f){ft=[.25,.4,.6,.85,1.6][k];hold=true;lit(ft)}else if(P[c.v]?.ok){P[c.v].y.seekTo(t,true);P[c.v].y.playVideo()}};li.append(b);return li}));
+ $('lines').replaceChildren(...(c.lines||[]).map(([t,s],k)=>{const li=el('li'),b=el('button');b.append(el('span','',k+1),document.createTextNode(s));b.onclick=()=>{if(f){ft=[.25,.4,.6,.85,1.6][k];setHold(true);$('time').value=Math.round(ft*MOTION.fps);lit(ft)}else if(P[c.v]?.ok){P[c.v].y.seekTo(t,true);P[c.v].y.playVideo()}};li.append(b);return li}));
  $('src').hidden=f;if(!f){$('by').textContent=c.s;$('open').href=$('open2').href=`https://www.youtube.com/watch?v=${c.v}&t=${Math.floor(c.a)}s`}
  speed(c.r);lit(f?0:c.a);play(c)}
 
@@ -195,6 +217,7 @@ for(const b of document.querySelectorAll('nav button'))b.onclick=()=>go(b.datase
 for(const b of $('angles').children)b.onclick=()=>setAngle(b.dataset.a);
 const fail=()=>{dead=true;if(cur&&!cur.fig)$('none').hidden=false};
 window.onYouTubeIframeAPIReady=()=>{api=true;if(cur&&view!=='day')play(cur)};
-setAngle('angle');go('day');requestAnimationFrame(loop);
+for(const b of $('zooms').children)b.onclick=()=>setZoom(b.dataset.z);
+setAngle('angle');setZoom('body');go('day');requestAnimationFrame(loop);
 const s=el('script');s.src='https://www.youtube.com/iframe_api';s.onerror=fail;document.body.append(s);setTimeout(()=>{if(!api)fail()},20000);
 </script></body></html>
