@@ -18,11 +18,12 @@ function effects(M,d){if(M.fx)return M.fx;const T=M.frames.length/30,hits=[],gua
   let lo=-80,hi=95;for(let i=0;i<18;i++){const o=(lo+hi)/2;Math.hypot(h.p[0],h.p[1]-BAG.y+o)-BAG.r-GR>-h.deep?hi=o:lo=o}h.rest=(lo+hi)/2;
   h.ang=Math.atan2(h.p[1]-BAG.y+h.rest,h.p[0]);h.z=h.p[2]});
  // 방어: 가장 많이 비킨 순간과 상대 주먹이 지나는 길
- d.b.forEach((b,at)=>{const kind=/슬립$/.test(b[2])?'slip':/위빙$/.test(b[2])?'weave':/더킹$/.test(b[2])?'duck':/패리$/.test(b[2])?'parry':/블록$/.test(b[2])?'block':'';if(!kind)return;
-  const was=headAt(M,b[0]),tall=headAt(M,0)[2],g={kind,a:b[0],b:b[1],was,ball:[0,1].map(e=>jointAt(M,b[0],5,e)),side:0,down:0};let best=-1;
-  for(let t=b[0];t<=b[1]+.25;t+=1/60){const h=headAt(M,t),dx=h[0]-was[0],dz=was[2]-h[2],s=kind==='slip'?dx:kind==='weave'?dz-Math.abs(dx+60)*.6:dz;if(s>best){best=s;g.t=t}g.side=Math.max(g.side,Math.abs(dx));g.down=Math.max(g.down,tall-h[2])}
+ d.b.forEach((b,at)=>{const kind=/슬립$/.test(b[2])?'slip':/위빙$/.test(b[2])?'weave':/더킹$/.test(b[2])?'duck':/패리$/.test(b[2])?'parry':/블록$/.test(b[2])?'block':/스웨이$/.test(b[2])?'sway':'';if(!kind)return;
+  const was=headAt(M,b[0]),tall=headAt(M,0)[2],g={kind,a:b[0],b:b[1],was,ball:[0,1].map(e=>jointAt(M,b[0],5,e)),side:0,down:0,back:0};let best=-1;
+  for(let t=b[0];t<=b[1]+.25;t+=1/60){const h=headAt(M,t),dx=h[0]-was[0],dz=was[2]-h[2],s=kind==='slip'?dx:kind==='sway'?h[1]-was[1]:kind==='weave'?dz-Math.abs(dx+60)*.6:dz;if(s>best){best=s;g.t=t}g.side=Math.max(g.side,Math.abs(dx));g.down=Math.max(g.down,tall-h[2]);g.back=Math.max(g.back,h[1]-was[1])}
   if(kind==='parry')g.t=b[1];const nx=d.b[at+1];g.end=Math.max(g.t+.12,Math.min(g.t+.3,nx?nx[0]+.05:9));const [x,y,z]=was,cm=v=>Math.round(v/10);
   if(kind==='slip'){g.path=[[x+40,y-820,z-10],[x,y-20,z],[x-22,y+130,z+4]];g.say=`상대 잽이 원래 머리 자리로 지나가. 머리는 오른쪽으로 ${cm(g.side)}cm`}
+  if(kind==='sway'){g.path=[[x+40,y-820,z-10],[x+4,y-100,z],null];g.lead=g.t-g.a;g.say=`상대 잽이 원래 머리 자리에서 끝나. 머리는 뒤로 ${cm(g.back)}cm`}
   if(kind==='weave'||kind==='duck'){const s=kind==='weave'?-1:1;g.end=Math.min(g.end,g.t+.14);g.path=[[x+s*430,y-330,z+20],[x,y-60,z+45],[x-s*330,y-250,z+45]];g.arc=true;g.say=`상대 훅이 머리 위로 지나가. 머리는 가드보다 ${cm(g.down)}cm 아래`+(kind==='weave'?', 그대로 왼쪽으로':'')}
   if(kind==='parry'){const r=jointAt(M,b[1],23,1);g.path=[[x+130,y-820,z-40],[r[0]-95,r[1]-60,r[2]+15],[x-235,y-10,z-25]];g.say='상대 잽을 왼 어깨 바깥쪽으로 비켜'}
   if(kind==='block'){const e=jointAt(M,g.t,21,1);g.path=[[e[0]+420,e[1]-420,e[2]-20],[e[0]+92,e[1]-62,e[2]],null];g.arc=true;g.say='상대 왼손 바디를 오른 팔꿈치로 받아'}
@@ -30,9 +31,9 @@ function effects(M,d){if(M.fx)return M.fx;const T=M.frames.length/30,hits=[],gua
  return M.fx={T,hits,guard}}
 
 // 상대 주먹: 다가오고, 지나가고, 사라진다
-function punchAt(g,t){const s=t-g.t,[a,b,c]=g.path;const L=g.end-g.t;if(s<-.26||s>L)return null;let p,fade=Math.min(1,(s+.26)/.06,(L-s)/.08);
- if(s<=0){const u=Math.pow(1+s/.26,1.5);p=lerp(a,b,u);if(g.arc)p[0]+=(a[0]-b[0])*.12*Math.sin(Math.PI*u)}else if(c){p=lerp(b,c,ease(s/.13))}else p=lerp(b,a,ease(s/.3)*.6);
- const from=g.arc?[a[0]*2-b[0],a[1]*1.4-b[1]*.4,a[2]-30]:[a[0],a[1]-200,a[2]-20],v=from.map((x,j)=>x-p[j]),n=Math.hypot(...v)||1;return{p,q:p.map((x,j)=>x+v[j]/n*300),fade,far:Math.max(0,Math.min(1,-s/.26))}}
+function punchAt(g,t){const s=t-g.t,[a,b,c]=g.path,A=g.lead||.26;const L=g.end-g.t;if(s<-A||s>L)return null;let p,fade=Math.min(1,(s+A)/.06,(L-s)/.08);
+ if(s<=0){const u=Math.pow(1+s/A,1.5);p=lerp(a,b,u);if(g.arc)p[0]+=(a[0]-b[0])*.12*Math.sin(Math.PI*u)}else if(c){p=lerp(b,c,ease(s/.13))}else p=lerp(b,a,ease(s/.3)*.6);
+ const from=g.arc?[a[0]*2-b[0],a[1]*1.4-b[1]*.4,a[2]-30]:[a[0],a[1]-200,a[2]-20],v=from.map((x,j)=>x-p[j]),n=Math.hypot(...v)||1;return{p,q:p.map((x,j)=>x+v[j]/n*300),fade,far:Math.max(0,Math.min(1,-s/A))}}
 const guardNow=(fx,t)=>fx.guard.find(g=>t>g.a-.04&&t<g.show);
 
 // 백이 밀린 만큼(가로, 앞뒤)과 눌린 자리

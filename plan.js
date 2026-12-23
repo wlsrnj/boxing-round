@@ -3,6 +3,9 @@
 // 한 라운드는 3분이고 1분에 동작 하나, 첫 번째가 기본 동작이다. 기본 동작을 두 번 넣어 반복을 늘려도 된다.
 // 줄넘기: both 양발 / swap 번갈아 / twice 한 발에 두 번 / ahead 앞뒤로 / side 옆으로 / knees 무릎 높이
 // 전진 원투: onetwo_right 오른쪽으로 빠지기 / double_jab 잽 하나 더 / onetwo_slip 오른쪽 슬립
+// 치고 왼쪽으로: onetwo_left 전진 원투 뒤 왼쪽으로 빠지기
+// 제자리 거리 싸움: jab_sway 작게 들어가며 잽, 스웨이, 다시 잽, 뒤로 한 걸음
+// 옆으로 빠지며 치기: right_cross 오른쪽으로 빠져 투, 다시 오른쪽으로 / left_jab 왼쪽으로 빠지며 잽, 한 걸음 더
 // 앞손 훅: jab_hook 잽 다음 훅 / hook_weave 원투훅 뒤 위빙 / hook_angle 훅 뒤 옆으로 옮겨 투
 // 피하고 치기: slip_cross_right 슬립하고 투 / slip_cross_hook 슬립, 투, 훅 / parry_jab 패리하고 잽, 투
 // 몸통과 머리: body_hook 오른 바디 뒤 머리 훅 / body_block 잽 다음 오른 바디 / cross_body 원투 뒤 왼 바디

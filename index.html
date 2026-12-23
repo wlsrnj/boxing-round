@@ -89,9 +89,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <div class="two"><button class="act quiet" id="prev">동작 배우기</button><button class="act" id="next">라운드 시작</button></div>
 </div>
 </main>
-<script src="moves.js?e36369f8"></script><script src="day.js?b651d463"></script>
-<script src="common.js?22ce8dc1"></script><script src="planner.js?80b8be20"></script><script>for(const f of ['plan.js','gym-plan.js'])document.write('<script src="'+f+'?'+Date.now()+'"><\/script>')</script>
-<script src="figure.js?08d8aef8"></script><script src="react.js?fc491ac9"></script><script src="rope.js?f594d202"></script>
+<script src="moves.js?2e8d8541"></script><script src="day.js?2b32a568"></script>
+<script src="common.js?22ce8dc1"></script><script src="planner.js?d680a3d9"></script><script>for(const f of ['plan.js','gym-plan.js'])document.write('<script src="'+f+'?'+Date.now()+'"><\/script>')</script>
+<script src="figure.js?08d8aef8"></script><script src="react.js?c4c3c7e0"></script><script src="rope.js?f594d202"></script>
 <script>
 const FR={};// 차이로 저장한 자세를 한 번만 풀어 둔다
 function motion(id){if(!FR[id]){const F=MOVES[id],out=[F[0]];for(let k=1;k<F.length;k++)out.push(out[k-1].map((v,j)=>v+F[k][j]));FR[id]={frames:out};effects(FR[id],D[id])}return FR[id]}
@@ -138,7 +138,7 @@ function setSeg(k){seg=k;const rope=rd.k==='rope';dr=rope?rd.p[k]:D[rd.d[k]];mar
  [...$('segs').children].forEach((b,j)=>{b.textContent=rope?`${j+1}분째`:segNames(rd.d)[j];b.hidden=!rope&&rd.d.indexOf(rd.d[j])!==j});
  $('t').textContent=dr.n;$('why').textContent=dr.w;move=rope?hopping(dr.m):motion(rd.d[k]);bag=rd.k==='bag';if(rope){setAngle('angle');const w={ahead:[-2.2,.42],side:[Math.PI-.2,.42]}[dr.m];if(w){[toYaw,toTilt]=w;mark('angles','a','')}auto=true}else if(auto){setAngle('angle');auto=false}
  $('beats').replaceChildren(...dr.b.map((b,j)=>{const li=el('li'),box=el('button'),dl=el('dl');
-  const h=el('h4');h.append(el('span','',j+1),b[2]);['발',rope?'줄':'손','몸'].forEach((n,m)=>dl.append(el('dt','',n),el('dd','',b[3+m])));box.append(h,dl);box.onclick=()=>{toBeat(j);const g=!quad&&!legs&&move.fx.guard.find(g=>g.a===b[0]);if(g)setAngle(bag?'back':'front');$('figbox').scrollIntoView({block:'start',behavior:'smooth'})};li.append(box);return li}));
+  const h=el('h4');h.append(el('span','',j+1),b[2]);['발',rope?'줄':'손','몸'].forEach((n,m)=>dl.append(el('dt','',n),el('dd','',b[3+m])));box.append(h,dl);box.onclick=()=>{toBeat(j);const g=!quad&&!legs&&move.fx.guard.find(g=>g.a===b[0]);if(g)setAngle(g.kind==='sway'?'left':bag?'back':'front');$('figbox').scrollIntoView({block:'start',behavior:'smooth'})};li.append(box);return li}));
  $('bagbox').hidden=!bag;$('bagnote').textContent=dr.bag||'';$('time').max=move.frames.length-1;$('stopat').textContent=dr.x;$('ref').textContent='근거: '+dr.s;eye=[...C0]}
 for(const [j] of SEG.entries()){const b=el('button');b.dataset.s=j;b.onclick=()=>{if(clockId)return;setSeg(j)};$('segs').append(b)}
 
