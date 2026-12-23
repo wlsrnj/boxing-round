@@ -7,7 +7,9 @@
 // 피하고 치기: slip_cross_right 슬립하고 투 / slip_cross_hook 슬립, 투, 훅 / parry_jab 패리하고 잽, 투
 // 몸통과 머리: body_hook 오른 바디 뒤 머리 훅 / body_block 잽 다음 오른 바디 / cross_body 원투 뒤 왼 바디
 // 가까운 거리: upper_hook 오른 턱 어퍼, 훅 / duck_hook 위빙하고 훅 / upper_cross 앞손 턱 어퍼, 투
-// 턱 어퍼 두 동작은 섀도우에만 넣는다. 백에 넣는 동작은 그날 섀도우에도 있어야 한다.
+// 제자리 거리 싸움: sway_jab 제자리 잽, 스웨이, 다시 잽 / sway_step 스웨이 뒤 들어가며 원투 / sway_cross 스웨이 뒤 제자리 투
+// 바디잽(왼손으로 몸통을 곧게): bodyjab_cross 전진 바디잽, 투 / jab_bodyjab 제자리 잽 다음 바디잽
+// 턱 어퍼 두 동작과 스웨이 세 동작은 섀도우에만 넣는다. 백에 넣는 동작은 그날 섀도우에도 있어야 한다.
 // 규칙은 planner.js가 검사한다. 어긋난 계획은 페이지에 나오지 않고 기본 구성이 대신 나온다. 확인: node check.js
 const PLAN={
  "date":"2026-12-23",

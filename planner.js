@@ -1,6 +1,6 @@
 // plan.js를 검사해 하루 구성(DAY)에 넣는다. 하나라도 어긋나면 DAY를 건드리지 않는다.
 const HOP=Object.fromEntries(ROPE.flatMap(r=>r.p.map(p=>[p.m,{p,r}])));
-const GROUP=Object.fromEntries(SHADOW.flatMap(r=>r.d.map(i=>[i,r])));
+const GROUP=Object.fromEntries([...SHADOW,...MORE].flatMap(r=>r.d.map(i=>[i,r])));
 const PRIVATE=/@|https?:|www\.|\d\s?(kg|킬로|kcal)|심박|수술|병원|의사|진료|진단|부상|처방|통증|피로|컨디션|몸 ?상태|지난번|지난주|어제|그제|지쳤|아팠|아파서|다쳤|다쳐서|나았|회복|\d{4}/i;
 function planErrors(P){const e=[],arr=x=>Array.isArray(x)?x:[];
  if(!P||typeof P!=='object')return['계획이 없어'];
@@ -14,7 +14,7 @@ function planErrors(P){const e=[],arr=x=>Array.isArray(x)?x:[];
   if(!Array.isArray(r)||r.length!==3)return e.push(at+': 동작은 세 개');
   for(const x of r)if(!Object.hasOwn(ok,x))e.push(`${at}: 없는 동작 ${x}`);
   if(new Set(r).size<2||new Set(r).size<3&&r.filter(x=>x===r[0]).length<2)e.push(at+': 기본 동작만 두 번까지 넣을 수 있고 변형이 하나는 있어야 해')});
- const seen=new Set(arr(P.shadow).flat());for(const x of new Set(arr(P.bag).flat())){if(!seen.has(x))e.push('백에만 있는 동작: '+x);if(/^upper_/.test(x))e.push('백에서는 턱 어퍼를 치지 않아: '+x)}
+ const seen=new Set(arr(P.shadow).flat());for(const x of new Set(arr(P.bag).flat())){if(!seen.has(x))e.push('백에만 있는 동작: '+x);if(/^upper_/.test(x))e.push('백에서는 턱 어퍼를 치지 않아: '+x);if(/^sway_/.test(x))e.push('스웨이 동작은 섀도우에서만 해: '+x)}
  return e}
 function segNames(ids){const v=[];return ids.map(x=>{if(x===ids[0])return'기본';if(!v.includes(x))v.push(x);return'변형 '+(v.indexOf(x)+1)})}
 const planToday=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
