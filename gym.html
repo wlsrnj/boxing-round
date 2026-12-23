@@ -64,7 +64,8 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}summar
 <div class="sec"><h3>오늘 할 운동</h3><div id="items"></div></div>
 <div class="sec"><h3>정리 3분</h3><p class="soft">천천히 걸으면서 숨을 고르고 물을 마셔.</p></div>
 <button class="act" id="start" style="margin-top:26px">운동 시작</button>
-<details><summary>언제 무게를 올릴까</summary><ul id="ways"><li>모든 세트에서 정한 횟수를 채우고 2번 넘게 남으면, 다음에는 횟수를 1~2번 늘려.</li><li>모든 세트가 2번씩 늘면 무게를 가장 작은 단위로 올리고 처음 횟수로 돌아가.</li><li>다음 복싱에서 어깨나 다리가 무거웠으면 그대로 둬.</li><li>한 운동에서 한 번에 한 가지만 바꿔. 아프면 그 운동은 멈춰.</li></ul></details>
+<button class="act quiet" id="lastcopy" style="margin-top:10px" hidden></button>
+<details><summary>언제 무게를 올릴까</summary><ul id="ways"><li>모든 세트에서 정한 횟수를 채우고 2번 넘게 남으면(레그컬과 카프레이즈는 1번 넘게), 다음에는 횟수를 1~2번 늘려.</li><li>모든 세트가 2번씩 늘면 무게를 가장 작은 단위로 올리고 처음 횟수로 돌아가.</li><li>다음 복싱에서 어깨나 다리가 무거웠으면 그대로 둬.</li><li>한 운동에서 한 번에 한 가지만 바꿔. 아프면 그 운동은 멈춰.</li></ul></details>
 <details><summary>이렇게 짠 이유</summary><ul class="how" id="basis"></ul></details>
 </div>
 
@@ -109,12 +110,12 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}summar
 <div class="row" style="padding:12px 0 0"><button class="act quiet" id="resume">더 하기</button><button class="act quiet" id="clear">처음부터 다시</button></div>
 </div>
 </main>
-<script src="common.js?22ce8dc1"></script><script src="figure.js?08d8aef8"></script><script src="lifts.js?868dac7d"></script><script src="gym-planner.js?b0e21eff"></script>
+<script src="common.js?22ce8dc1"></script><script src="figure.js?08d8aef8"></script><script src="lifts.js?4f9bc1ad"></script><script src="gym-planner.js?b0e21eff"></script>
 <script>document.write('<script src="gym-plan.js?'+Date.now()+'"><\/script>')</script>
 <script>
 const PLAN_OK=typeof GYM!=='undefined'&&!gymErrors(GYM).length?GYM:null,NOW=planToday();
 let view='day',lift,liftId,flip=false,on=-1;
-const kgText=(L,kg)=>!L.step?'맨몸':kg==null?L.light||'가볍게':`${L.one?'한 손 ':''}${kg}kg`;
+const kgText=(L,kg)=>!L.step?'맨몸':kg==null?L.light||'가볍게':`${L.assist?'보조 ':L.one?'한 손 ':''}${kg}kg`;
 const repText=(L,n)=>`${L.side?'좌우 ':''}${n}${L.hold?'초':'회'}`;
 const lineText=it=>`${kgText(LIFTS[it.id],it.kg)} · ${it.sets}세트 × ${repText(LIFTS[it.id],it.reps)}\n휴식 ${it.rest}초 · ${LIFTS[it.id].part}`;
 const press=(box,key,val)=>{for(const b of $(box).children)b.setAttribute('aria-pressed',b.dataset[key]==val)};
@@ -123,11 +124,14 @@ const press=(box,key,val)=>{for(const b of $(box).children)b.setAttribute('aria-
 const KEY='gym-today',fresh=(base,cut)=>({day:NOW,plan:JSON.stringify(PLAN_OK),base,cut,at:0,end:0,items:gymDay(PLAN_OK,base,cut).map(it=>({...it,from:it.id,now:{kg:it.kg,reps:it.reps},log:[],rir:null}))});
 let st=null;try{st=JSON.parse(localStorage.getItem(KEY))}catch{}
 const started=()=>st.items.some(it=>it.log.length);
-const sound=s=>s&&s.day===NOW&&Array.isArray(s.items)&&s.items.length&&s.items.every(it=>LIFTS[it.id]&&Array.isArray(it.log)&&it.now)&&BASE[s.base]&&CUT[s.cut];
-if(!sound(st)||!started()&&st.plan!==JSON.stringify(PLAN_OK))st=fresh(PLAN_OK?.base||'A',PLAN_OK?.cut||'full');
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const LAST='gym-last',begun=s=>s.items.some(it=>it.log.length),live=s=>begun(s)&&Date.now()-(s.last||0)<6*36e5;// 밤 12시를 넘겨도 하던 운동은 6시간까지 이어 간다
+const sound=s=>s&&typeof s.day==='string'&&Array.isArray(s.items)&&s.items.length&&s.items.every(it=>LIFTS[it.id]&&Array.isArray(it.log)&&it.now)&&BASE[s.base]&&CUT[s.cut];
+let old=null;try{old=JSON.parse(localStorage.getItem(LAST))}catch{}if(!sound(old))old=null;
+if(sound(st)&&begun(st)&&st.day!==NOW&&!live(st)){old=st;try{localStorage.setItem(LAST,JSON.stringify(old))}catch{}st=null}
+if(!sound(st)||!begun(st)&&(st.day!==NOW||st.plan!==JSON.stringify(PLAN_OK)))st=fresh(PLAN_OK?.base||'A',PLAN_OK?.cut||'full');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};save();
 function change(base,cut){const old=st,cur=st.items[st.at]?.from;st=fresh(base,cut);for(const o of old.items){if(!o.log.length&&o.id===o.from)continue;const k=st.items.findIndex(x=>x.from===o.from);if(k>=0)st.items[k]={...o,sets:st.items[k].sets};else if(o.log.length)st.items.push({...o,sets:o.log.length})}
- const k=st.items.findIndex(x=>x.from===cur);st.at=k<0?0:k;st.end=old.end;save();day()}
+ const k=st.items.findIndex(x=>x.from===cur);st.at=k<0?0:k;st.end=old.end;if(begun(old)){st.day=old.day;st.last=old.last}save();day()}
 
 // ---------- 개요
 const thumb=(c,id)=>{const L=LIFTS[id],M=lifting(id);draw(c,...(L.look||ANG.angle),L.b[Math.min(1,L.b.length-1)][1],false,M.focus.body.slice(1),[Math.max(...M.fit)*.86,Math.max(...M.fit)*.86],0,false,M)};
@@ -137,7 +141,8 @@ function day(){press('bases','b',st.base);press('cuts','c',st.cut);const n=gymMi
  $('cutnote').textContent={full:'지난번에 A를 했으면 이번에는 B. 이틀 연속으로는 하지 마.',short:'무게는 그대로 두고 두 세트씩만. 바쁜 날이나 열흘 넘게 쉰 날에 골라.',upper:'다음 날 복싱이나 스파링이 있으면 이걸로. 다리를 아껴 둬.'}[st.cut];
  $('goal').replaceChildren();if(PLAN_OK)for(const [t,L] of [['집중할 것',PLAN_OK.focus],['지킬 것',PLAN_OK.notes]])if(L.length){const u=el('ul','how');u.append(...L.map(x=>el('li','',x)));$('goal').append(el('h3','',t),u)}
  $('items').replaceChildren(...st.items.map(it=>{const b=el('button','it');card(b,it.id,lineText(it),it.log.length?`${it.log.length}/${it.sets}`:'배우기');b.onclick=()=>{pick(it.id);go('learn')};return b}));
- $('start').textContent=started()?'이어서 하기':'운동 시작'}
+ $('start').textContent=started()?'이어서 하기':'운동 시작';$('lastcopy').hidden=!old;if(old)$('lastcopy').textContent=lastName()}
+const lastName=()=>`${+old.day.slice(5,7)}월 ${+old.day.slice(8)}일 결과 복사`;
 $('basis').append(...[['두 번으로 나눈 이유','한 주 총량이 같으면 전신과 부위별은 효과가 비슷했어. 요일이 매주 달라서, 한 번만 해도 온몸이 되는 전신을 골랐어.','https://doi.org/10.1519/jsc.0000000000004774'],['세 세트, 두세 번 남기기','힘을 기르는 데는 운동마다 2~3세트가 좋았고, 끝까지 쥐어짜도 뚜렷이 더 낫지는 않았어.','https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/'],['쉬는 시간','60초보다 길게 쉬면 근육량에 조금 유리할 수 있고, 90초를 넘으면 차이가 뚜렷하지 않았어.','https://www.frontiersin.org/articles/10.3389/fspor.2024.1429789/full'],['바쁜 날에는 세트만 줄이기','무게를 지키면 적은 세트로도 힘이 오래 유지됐어. 운동선수를 본 자료는 부족해.','https://doi.org/10.1519/jsc.0000000000003964'],['처음 세트 수','근육량에는 부위마다 한 주 10세트쯤이 더 유리했지만, 복싱을 같이 하니까 적게 시작해서 늘려. 시작 세트 수와 A, B의 조합은 내 제안이야.','https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/']].map(([h,x,u])=>{const li=el('li'),a=el('a','','자료');a.href=u;a.target='_blank';a.rel='noopener';li.append(el('b','',h+'. '),x+' ',a);return li}));
 
 // ---------- 동작 배우기
@@ -157,20 +162,23 @@ for(const [t,ids] of [['전신 A',BASE.A.map(r=>r[0])],['전신 B',BASE.B.map(r=
 // ---------- 운동 시작
 const cur=()=>st.items[st.at],full=it=>it.log.length>=it.sets,left=()=>st.items.findIndex(it=>!full(it));
 const nextAt=()=>{const n=st.items.length;for(let k=1;k<=n;k++){const j=(st.at+k)%n;if(!full(st.items[j]))return j}return -1};
-function work(){const it=cur(),L=LIFTS[it.id],k=it.log.length,resting=st.end>0;if(liftId!==it.id||flip){flip=false;show(it.id)}
+function work(){const it=cur(),L=LIFTS[it.id],k=it.log.length,resting=st.end>0,over=full(it)&&!resting;if(liftId!==it.id||flip){flip=false;show(it.id)}
  $('w-at').textContent=`${st.at+1}/${st.items.length} · ${L.part}`;$('w-name').textContent=L.n;$('w-set').textContent=full(it)?`${it.sets}세트 모두 끝`:`${it.sets}세트 중 ${k+1}세트`+(it.left?` · ${it.left}번 남기고 멈추기`:'');
- $('w-tip').textContent=k===0&&L.warm?`먼저 가볍게 준비세트 ${L.warm===2?'두 번: 절반 무게로 8번, 조금 더 올려서 4번.':'한 번: 절반 무게로 8번.'} ${L.tip}`:L.tip;
- $('set').hidden=resting||full(it);$('rest').hidden=!resting;$('w-stage').hidden=resting;$('a-kg').hidden=!L.step;$('k-kg').textContent=L.one?'한 손':'무게';$('kg').textContent=it.now.kg==null?(L.light||'가볍게'):it.now.kg+'kg';$('k-reps').textContent=L.hold?'시간':'횟수';$('reps').textContent=repText(L,it.now.reps);$('kg').style.fontSize=it.now.kg==null?'18px':'';
+ $('w-tip').textContent=k===0&&L.assist?`먼저 도와주는 무게를 더 크게 해서 가볍게 8번. ${L.tip}`:k===0&&L.warm?`먼저 가볍게 준비세트 ${L.warm===2?'두 번: 절반 무게로 8번, 조금 더 올려서 4번.':'한 번: 절반 무게로 8번.'} ${L.tip}`:L.tip;
+ $('set').hidden=resting||full(it);$('rest').hidden=!(resting||over);$('clock').hidden=over;$('w-stage').hidden=resting||over;$('a-kg').hidden=!L.step;$('k-kg').textContent=L.assist?'도움':L.one?'한 손':'무게';$('kg').textContent=it.now.kg==null?(L.light||'가볍게'):it.now.kg+'kg';$('k-reps').textContent=L.hold?'시간':'횟수';$('reps').textContent=repText(L,it.now.reps);$('kg').style.fontSize=it.now.kg==null?'18px':'';
  $('busy').textContent=it.id!==it.from?'원래 운동으로':'기구가 차 있어';$('busy').hidden=!LIFTS[it.from].alt||k>0;
- if(resting){const last=full(it),j=last?nextAt():st.at,nx=st.items[j];$('r-say').textContent=last?`${L.n} 끝`:`${k}세트 끝`;$('r-next').textContent=j<0?'오늘 운동이 모두 끝났어.':last?`다음은 ${LIFTS[nx.id].n}`:`다음은 ${k+1}세트, ${kgText(L,it.now.kg)} ${repText(L,it.now.reps)}`;$('skip').textContent=j<0?'결과 보기':last?'다음 운동':'다음 세트';$('more').hidden=j<0;
+ if(resting||over){const last=full(it),j=last?nextAt():st.at,nx=st.items[j];$('r-say').textContent=last?`${L.n} 끝`:`${k}세트 끝`;$('r-next').textContent=j<0?'오늘 운동이 모두 끝났어.':last?`다음은 ${LIFTS[nx.id].n}`:`다음은 ${k+1}세트, ${kgText(L,it.now.kg)} ${repText(L,it.now.reps)}`;$('skip').textContent=j<0?'결과 보기':last?'다음 운동':'다음 세트';$('more').hidden=j<0||over;
   $('rir').hidden=!(last&&it.left);press('rirs','r',it.rir)}
- $('todo').replaceChildren(...st.items.map((x,j)=>{const li=el('li'),b=el('button',j===st.at?'on':'');b.append(LIFTS[x.id].s||LIFTS[x.id].n,el('span','',full(x)?'끝':`${x.log.length}/${x.sets}세트`));b.onclick=()=>{st.at=j;st.end=0;save();work();scrollTo(0,0)};li.append(b);return li}));
+ $('todo').replaceChildren(...st.items.map((x,j)=>{const li=el('li'),b=el('button',j===st.at?'on':'');b.append(LIFTS[x.id].s||LIFTS[x.id].n,el('span','',full(x)?'끝':`${x.log.length}/${x.sets}세트`));b.onclick=()=>{if(j===st.at&&st.end>0)return;st.at=j;st.end=0;save();work();scrollTo(0,0)};li.append(b);return li}));
  $('undo').hidden=!it.log.length;tick()}
-function tick(){if(view!=='work'||!(st.end>0))return;const s=Math.ceil((st.end-Date.now())/1000),c=$('clock'),done=s<=0||nextAt()<0&&full(cur());c.classList.toggle('go',done);const t=done?(nextAt()<0&&full(cur())?'끝':'시작해'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(c.textContent!==t)c.textContent=t}
+let ear=null,rang=st.end;// 휴식이 끝나면 짧은 소리. 아이폰은 '세트 끝'을 누를 때 소리를 켜 둬야 한다
+function ready(){try{ear??=new (window.AudioContext||window.webkitAudioContext)();ear.resume()}catch{}}
+function ring(){try{for(const d of [0,.28]){const o=ear.createOscillator(),v=ear.createGain(),t=ear.currentTime+d;o.frequency.value=880;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.4,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(v).connect(ear.destination);o.start(t);o.stop(t+.22)}}catch{}}
+function tick(){if(st.end>0&&Date.now()>=st.end&&rang!==st.end){rang=st.end;if(Date.now()-st.end<5000&&nextAt()>=0)ring()}if(view!=='work'||!(st.end>0))return;const s=Math.ceil((st.end-Date.now())/1000),c=$('clock'),done=s<=0||nextAt()<0&&full(cur());c.classList.toggle('go',done);const t=done?(nextAt()<0&&full(cur())?'끝':'시작해'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(c.textContent!==t)c.textContent=t}
 setInterval(tick,250);
 for(const b of $('a-kg').querySelectorAll('button'))b.onclick=()=>{const it=cur(),s=LIFTS[it.id].step,d=+b.dataset.d;it.now.kg=it.now.kg==null?(d>0?s*4:null):it.now.kg+d*s<=0?null:Math.min(400,it.now.kg+d*s);save();work()};
 for(const b of $('a-reps').querySelectorAll('button'))b.onclick=()=>{const it=cur(),s=LIFTS[it.id].hold?5:1;it.now.reps=Math.max(s,Math.min(LIFTS[it.id].hold?120:30,it.now.reps+s*b.dataset.d));save();work()};
-$('done').onclick=()=>{const it=cur();it.log.push([it.now.kg,it.now.reps]);it.now.reps=it.reps;st.end=Date.now()+it.rest*1000;save();work();scrollTo(0,0)};
+$('done').onclick=()=>{const it=cur();it.log.push([it.now.kg,it.now.reps]);st.last=Date.now();ready();it.now.reps=it.reps;st.end=Date.now()+it.rest*1000;save();work();scrollTo(0,0)};
 $('skip').onclick=()=>{const it=cur();st.end=0;if(full(it)){const j=nextAt();if(j<0){save();return go('end')}st.at=j}save();work();scrollTo(0,0)};
 $('more').onclick=()=>{st.end=Math.max(Date.now(),st.end)+30000;save();tick()};
 $('undo').onclick=()=>{const it=cur(),l=it.log.pop();[it.now.kg,it.now.reps]=l;it.rir=null;st.end=0;save();work()};
@@ -179,21 +187,22 @@ $('how').onclick=()=>{pick(cur().id);go('learn')};
 for(const [v,t] of [[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4 이상']]){const b=el('button','',t);b.dataset.r=v;b.onclick=()=>{cur().rir=v;save();press('rirs','r',v)};$('rirs').append(b)}
 
 // ---------- 결과
-function result(){const w=(L,kg)=>!L.step?'맨몸':kg==null?'무게 안 적음':(L.one?'한 손 ':'')+kg+'kg',o=[`헬스 결과 ${st.day} 전신 ${st.base}${st.cut==='full'?'':' '+CUT[st.cut]}`];let i=0;
+function result(st){const w=(L,kg)=>!L.step?'맨몸':kg==null?(L.light==='맨몸부터'?'맨몸':'무게 안 적음'):kgText(L,kg),o=[`헬스 결과 ${st.day} 전신 ${st.base}${st.cut==='full'?'':' '+CUT[st.cut]}`];let i=0;
  for(const it of st.items){const L=LIFTS[it.id];if(!it.log.length)continue;const same=it.log.every(x=>x[0]===it.log[0][0]),n=x=>x+(L.hold?'초':'회');
   o.push(`${++i}. ${L.n}${it.id!==it.from?`(${LIFTS[it.from].n} 대신)`:''}: ${same?`${w(L,it.log[0][0])} × ${it.log.map(x=>x[1]).join(', ')}${L.hold?'초':'회'}`:it.log.map(x=>`${w(L,x[0])} × ${n(x[1])}`).join(', ')}${L.side?' (좌우 각각)':''}${it.rir!=null?`, 마지막에 ${it.rir===4?'4번 이상':it.rir+'번'} 남음`:''}`)}
  const no=st.items.filter(it=>!it.log.length).map(it=>LIFTS[it.from].n);if(no.length)o.push('안 한 운동: '+no.join(', '));if(!i)return'아직 끝낸 세트가 없어.';return o.join('\n')}
-$('copy').onclick=async()=>{const t=$('out');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch{t.focus();t.setSelectionRange(0,t.value.length);try{ok=document.execCommand('copy')}catch{}}$('copy').textContent=ok?'복사했어':'글을 길게 눌러 복사해';setTimeout(()=>$('copy').textContent='결과 복사',2500)};
+async function copy(text,b,name){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{const t=$('out').offsetParent?$('out'):document.body.appendChild(el('textarea'));t.value=text;t.focus();t.setSelectionRange(0,text.length);try{ok=document.execCommand('copy')}catch{}if(t!==$('out'))t.remove()}b.textContent=ok?'복사했어':'복사가 안 됐어. 글을 길게 눌러 봐';setTimeout(()=>b.textContent=name,2500)}
+$('copy').onclick=()=>copy($('out').value,$('copy'),'결과 복사');$('lastcopy').onclick=()=>copy(result(old),$('lastcopy'),lastName());
 $('finish').onclick=()=>{st.end=0;save();go('end')};$('resume').onclick=()=>{const j=left();if(j>=0&&full(cur()))st.at=j;save();go('work')};
 let sure=0;$('clear').onclick=()=>{if(Date.now()-sure>4000){sure=Date.now();$('clear').textContent='정말 지울까?';setTimeout(()=>$('clear').textContent='처음부터 다시',4000);return}sure=0;st=fresh(st.base,st.cut);save();$('clear').textContent='처음부터 다시';go('day')};
 
 // ---------- 화면
-let lock=null;const awake=async()=>{try{if(view==='work'&&!document.hidden)lock=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}}catch{}};document.addEventListener('visibilitychange',()=>{awake();tick()});
+let lock=null;const awake=async()=>{try{if(view==='work'&&!document.hidden)lock=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}}catch{}};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&planToday()!==NOW&&!live(st))return location.reload();awake();tick()});
 function go(v){view=v;for(const b of document.querySelectorAll('nav button'))b.dataset.v===v||v==='end'&&b.dataset.v==='work'?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');for(const x of ['day','learn','work','end'])$('v-'+x).hidden=x!==v;
- $(v==='work'?'w-stage':'l-stage').append($('stage'));if(v==='day')day();if(v==='learn')pick(liftId||st.items[0].id);if(v==='work')work();if(v==='end')$('out').value=result();awake();scrollTo(0,0)}
+ $(v==='work'?'w-stage':'l-stage').append($('stage'));if(v==='day')day();if(v==='learn')pick(liftId||st.items[0].id);if(v==='work'){liftId=null;flip=false;work()}if(v==='end')$('out').value=result(st);awake();scrollTo(0,0)}
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>go(b.dataset.v);
 for(const b of $('bases').children)b.onclick=()=>change(b.dataset.b,st.cut);for(const b of $('cuts').children)b.onclick=()=>change(st.base,b.dataset.c);
-$('start').onclick=$('back2').onclick=()=>go('work');$('pick').onchange=()=>pick($('pick').value);$('hold').onclick=()=>setHold(!hold);$('time').oninput=()=>{setHold(true);ft=$('time').value/30;beat()};$('tempo').onclick=()=>tempo(rate===1?1/3:1);
+$('start').onclick=$('back2').onclick=()=>{const j=left();if(!(st.end>0)&&j>=0&&full(cur())){st.at=j;save()}go('work')};$('pick').onchange=()=>pick($('pick').value);$('hold').onclick=()=>setHold(!hold);$('time').oninput=()=>{setHold(true);ft=$('time').value/30;beat()};$('tempo').onclick=()=>tempo(rate===1?1/3:1);
 $('b0').onclick=()=>toBeat(beatAt()-1);$('b1').onclick=()=>toBeat(beatAt()+1);
 for(const b of $('angles').children)b.onclick=()=>setAngle(b.dataset.a);for(const b of $('zooms').children)b.onclick=()=>setZoom(b.dataset.z);
 addEventListener('resize',()=>view==='day'&&day());
