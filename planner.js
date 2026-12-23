@@ -1,6 +1,6 @@
 // plan.js를 검사해 하루 구성(DAY)에 넣는다. 하나라도 어긋나면 DAY를 건드리지 않는다.
 const HOP=Object.fromEntries(ROPE.flatMap(r=>r.p.map(p=>[p.m,{p,r}])));
-const GROUP=Object.fromEntries(SHADOW.flatMap(r=>r.d.map(i=>[i,r])));
+const GROUP=Object.fromEntries([...SHADOW,...MORE].flatMap(r=>r.d.map(i=>[i,r])));
 function planErrors(P){const e=[],arr=x=>Array.isArray(x)?x:[];
  if(!P||typeof P!=='object')return['계획이 없어'];
  for(const k of Object.keys(P))if(!['date','focus','notes','rope','shadow','bag'].includes(k))e.push('모르는 항목: '+k);
