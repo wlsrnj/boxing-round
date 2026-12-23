@@ -37,6 +37,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 .stage{position:relative;aspect-ratio:1/1;max-height:44vh;width:100%;background:var(--fill)}
 #fig{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #key{position:absolute;left:20px;top:10px;font-size:14px;color:var(--soft);pointer-events:none}#key b{color:var(--blue);font-weight:600}#key em{color:var(--ink);font-style:normal;font-weight:600}
+#figbox{scroll-margin-top:51px}#nowfoot.foe{color:#c93a1a;font-weight:600}
 .seg{display:flex;background:var(--fill);border-radius:10px;padding:3px;margin:12px 20px 0}.seg button{flex:1;min-height:42px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:15px}.seg button[aria-pressed=true]{background:#fff;font-weight:600;box-shadow:0 1px 3px #0002}
 #angles{flex-wrap:wrap}#angles button{flex:1 0 25%}
 #now{padding:12px 20px 0;font-size:21px;line-height:1.3;font-weight:600}#nowfoot{padding:3px 20px 0;min-height:52px;color:var(--soft);font-size:16px;line-height:1.45}
@@ -75,7 +76,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <div class="seg" id="zooms" role="group" aria-label="크기"><button data-z="body">온몸</button><button data-z="arms">손과 상체</button><button data-z="feet">발</button></div>
 </div>
 <div class="sec"><h3>순서대로 하기</h3><ol id="beats"></ol></div>
-<div class="sec" id="bagbox"><h3>백에서 확인할 것</h3><p id="bagnote"></p></div>
+<div class="sec" id="bagbox"><h3>백에서 확인할 것</h3><p id="bagnote"></p><p class="small soft">백이 눌리고 흔들리는 정도는 알아보기 쉽게 그린 것이고, 잰 값이 아니야.</p></div>
 <div class="sec" id="note"><h3>속도를 낮출 때</h3><p id="stopat"></p><p class="small soft" id="ref"></p></div>
 <div id="film"><div class="sec"><h3>실제 영상으로 보기</h3><div id="clips"></div></div>
 <div id="vidbox" hidden><div id="vid"><div id="none" hidden><p>이 화면에서는 영상이 바로 나오지 않아.<br>누르면 유튜브가 그 장면부터 열려.</p><a id="open2" target="_blank" rel="noopener">유튜브에서 이 장면 보기</a></div></div>
@@ -86,11 +87,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <div class="two"><button class="act quiet" id="prev">동작 배우기</button><button class="act" id="next">라운드 시작</button></div>
 </div>
 </main>
-<script src="moves.js?4eb457b9"></script><script src="day.js?8b485f48"></script>
+<script src="moves.js?cf9bb5ff"></script><script src="day.js?7466d622"></script>
+<script src="react.js?fc491ac9"></script>
 <script>
 const $=i=>document.getElementById(i),el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 const FR={};// 차이로 저장한 자세를 한 번만 풀어 둔다
-function motion(id){if(!FR[id]){const F=MOVES[id],out=[F[0]];for(let k=1;k<F.length;k++)out.push(out[k-1].map((v,j)=>v+F[k][j]));FR[id]={frames:out}}return FR[id]}
+function motion(id){if(!FR[id]){const F=MOVES[id],out=[F[0]];for(let k=1;k<F.length;k++)out.push(out[k-1].map((v,j)=>v+F[k][j]));FR[id]={frames:out};effects(FR[id],D[id])}return FR[id]}
 const LIST=[];for(const p of DAY)if(p.r)p.r.forEach((r,i)=>LIST.push({...r,k:p.k,part:p.n,i:i+1}));
 const SEG=['기본','변형 1','변형 2'],PLAIN=new Set(['가드','가드로 거두기','접어서 거두기','두 손을 볼로','준비한 자리로','나와서 일어서기','가드로 서기','잽을 볼까지 거두기','거두면서 감기','낮은 채로 손부터']);
 const flow=d=>d.b.map(b=>b[2]).filter(n=>!PLAIN.has(n.split(':')[0]));
@@ -104,7 +106,7 @@ for(const p of DAY){const s=el('span',p.main?'main':'',p.m>7?p.n:'');s.style.fle
  if(p.how){const u=el('ul','how');u.append(...p.how.map(x=>el('li','',x)));box.append(u)}
  if(p.k==='bag')box.append(el('p','how','섀도우와 같은 동작을 같은 순서로 쳐. 여기서는 거리와 맞는 자리를 확인해.'));
  (p.r||[]).forEach((x,k)=>{const b=el('button','r'),h3=el('h3','',`${k+1}. ${x.n}`);h3.append(el('em','','배우기'));b.append(h3);
-  if(p.k==='shadow'){const st=el('span','poses'),d=D[x.d[0]];for(const y of d.b.filter(y=>(y[2]==='가드'||!PLAIN.has(y[2].split(':')[0])))){const q=el('span'),c=el('canvas');c.dataset.t=y[1];c.dataset.m=x.d[0];q.append(c,document.createTextNode(y[2]));st.append(q)}b.append(st)}
+  if(p.k==='shadow'){const st=el('span','poses'),d=D[x.d[0]];for(const y of d.b.filter(y=>(y[2]==='가드'||!PLAIN.has(y[2].split(':')[0])))){const q=el('span'),c=el('canvas');c.dataset.t=motion(x.d[0]).fx.guard.find(g=>g.a===y[0])?.t??y[1];c.dataset.m=x.d[0];q.append(c,document.createTextNode(y[2]));st.append(q)}b.append(st)}
   const dl=el('dl');(p.k==='rope'?x.p:x.d.map(i=>D[i])).forEach((d,j)=>{const dd=el('dd');if(d.f&&p.k!=='rope')flowText(dd,d);else dd.append(d.n);dl.append(el('dt','',SEG[p.k==='rope'?0:j]),dd);if(p.k==='rope')dl.children[dl.children.length-2].textContent=(j+1)+'분째'});
   if(p.k==='bag'){dl.replaceChildren();x.d.forEach((i,j)=>dl.append(el('dt','',SEG[j]),el('dd','',D[i].n)))}
   b.append(dl);b.onclick=()=>{pick(LIST.findIndex(r=>r.k===p.k&&r.i===k+1));go('learn')};box.append(b)});
@@ -112,7 +114,7 @@ for(const p of DAY){const s=el('span',p.main?'main':'',p.m>7?p.n:'');s.style.fle
 const still=()=>{const keep=bag;bag=false;for(const c of document.querySelectorAll('.poses canvas')){const M=motion(c.dataset.m);draw(c,-.95,.06,+c.dataset.t,false,[...pel(M,+c.dataset.t).slice(0,2),880],[1.3,1.95],0,false,M)}bag=keep};addEventListener('resize',()=>view==='day'&&still());
 
 // ---------- 인형
-const cv=$('fig'),COL={l:'#0071e3',L:'#0058b0',r:'#3a3a3c',R:'#1d1d1f',b:'#c7c7cc',p:'#aeaeb2',h:'#e3c4a8',e:'#1d1d1f',t:'#8e8e93',B:'#c69a7b'};
+const cv=$('fig'),COL={l:'#0071e3',L:'#0058b0',r:'#3a3a3c',R:'#1d1d1f',b:'#c7c7cc',p:'#aeaeb2',h:'#e3c4a8',e:'#1d1d1f',t:'#8e8e93',o:'#ffb09e',O:'#ff5a36'};
 const ANG={front:[0,.06],back:[Math.PI,.12],left:[-1.5708,.06],right:[1.5708,.06],top:[Math.PI,1.5],under:[0,-1.5],angle:[-.8,.16]};
 const C0=[-60,170,860],ZOOM={body:[1,860],arms:[1.75,1330],feet:[1.5,300]};
 let yaw=-.8,tilt=.16,toYaw=-.8,toTilt=.16,ft=0,hold=false,last=0,quad=false,zoom=1,toZoom=1,z=860,toZ=860,legs=false;
@@ -121,16 +123,18 @@ const near=(a,b)=>b+Math.atan2(Math.sin(a-b),Math.cos(a-b));
 function setZoom(k){[toZoom,toZ]=ZOOM[k];legs=k==='feet';mark('zooms','z',k)}
 function setAngle(k){quad=k==='quad';$('key').style.visibility=quad?'hidden':'';if(!quad){const [y,t]=ANG[k];toYaw=near(y,yaw);toTilt=t}mark('angles','a',k)}
 const pel=(M,t)=>{const n=M.frames.length,f=M.frames[Math.floor(t*30)%n];return [(f[18]+f[21])/2,(f[19]+f[22])/2,(f[20]+f[23])/2]};
-const bagPart=(prj,S)=>{const p=prj(0,-678,700),q=prj(0,-678,2200);return{k:'B',r:211*S,p,q,z:(p[2]+q[2])/2+211}};
 function draw(cv,yaw,tilt,ft,grid,C=[-60,180,860],fit=[1.75,2.02],box,legs,M=move){const cx=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,[bx,by,w,h]=box||[0,0,W,H],d=Math.min(3,devicePixelRatio||1);if(!w)return;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
  cx.setTransform(d,0,0,d,bx*d,by*d);cx.clearRect(0,0,w,h);cx.save();cx.beginPath();cx.rect(0,0,w,h);cx.clip();
  const F=M.frames,n=F.length,x=(ft*30)%n,a=F[Math.floor(x)],b=F[(Math.floor(x)+1)%n],u=x%1,S=Math.min(w/fit[0],h/fit[1])/1000,cy=Math.cos(yaw),sy=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt);
  // 앞이 -y, 오른쪽이 +x, 위가 +z(mm). yaw 0은 상대가 보는 방향
  const prj=(X,Y,Z)=>{X-=C[0];Y-=C[1];Z-=C[2];const r=-X*cy-Y*sy,f=-Y*cy+X*sy;return[w/2+r*S,h/2-(Z*ct-f*st)*S,f*ct+Z*st]};
  if(grid){cx.strokeStyle='#d2d2d7';cx.lineWidth=1;cx.beginPath();for(let g=-900;g<=900;g+=300){let p=prj(C[0]+g,C[1]-900,0),q=prj(C[0]+g,C[1]+900,0);cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);p=prj(C[0]-900,C[1]+g,0);q=prj(C[0]+900,C[1]+g,0);cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1])}cx.stroke()}
+ const t=ft%(n/30),fx=M.fx,g=legs?null:guardNow(fx,t),hit=g&&punchAt(g,t),extra=[];
+ if(hit){const p=prj(...hit.p),q=prj(...hit.q),near=1+1.1*hit.far*Math.max(0,1-Math.hypot(p[0]-q[0],p[1]-q[1])/(180*S));extra.push({k:'o',r:46*S*near,p,q,z:p[2]-20,a:hit.fade},{k:'O',r:GR*S*near,p,q:p,z:p[2]+GR,a:hit.fade})}
+ if(bag&&grid&&!legs)extra.push({k:'B',z:prj(0,BAG.y,1300)[2]+GR});
  const seen=m=>!legs||(m=(m-9)%11,m>(Math.abs(tilt)>.9?6:5));
- const it=PARTS.map(([k,r],m)=>{if(legs&&m<9||!seen(m))return;const v=j=>a[m*6+j]*(1-u)+b[m*6+j]*u,p=prj(v(0),v(1),v(2)),q=prj(v(3),v(4),v(5));return{k,r:r*S,p,q,z:Math.max(p[2],q[2])+r}}).filter(Boolean).concat(bag&&grid&&!legs?[bagPart(prj,S)]:[]).sort((m,o)=>m.z-o.z);
- cx.lineCap='round';for(const {k,r,p,q} of it){cx.globalAlpha=k==='B'?.45:1;const line=(c,wd)=>{cx.strokeStyle=c;cx.lineWidth=wd;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0]+.01,q[1]);cx.stroke()};line('#f5f5f7',2*r+(grid?3:1.5));line(COL[k],2*r)}cx.restore()}
+ const it=PARTS.map(([k,r],m)=>{if(legs&&m<9||!seen(m))return;const v=j=>a[m*6+j]*(1-u)+b[m*6+j]*u,p=prj(v(0),v(1),v(2)),q=prj(v(3),v(4),v(5));return{k,r:r*S,p,q,z:Math.max(p[2],q[2])+r}}).filter(Boolean).concat(extra).sort((m,o)=>m.z-o.z);
+ cx.lineCap='round';for(const {k,r,p,q,a:fade} of it){if(k==='B'){const c=cy*ct;paintBag(cx,prj,bagMesh(M,fx,t,!!box),.9-.52*ease((c-.7)/.25));continue}cx.globalAlpha=fade??1;const line=(c,wd)=>{cx.strokeStyle=c;cx.lineWidth=wd;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0]+.01,q[1]);cx.stroke()};line('#f5f5f7',2*r+(grid?3:1.5));line(COL[k],2*r)}cx.globalAlpha=1;if(g)paintGhost(cx,prj,M,g,t,S,!grid);if(bag&&grid&&!legs)paintHit(cx,prj,fx,t,S);cx.restore()}
 
 let eye=[...C0];
 function middle(e){const p=pel(move,ft),far=Math.max(0,Math.min(1,(zoom-1)/.4)),y0=bag?70:C0[1];const want=[C0[0]+(p[0]-C0[0])*far,y0+((legs?p[1]+60:p[1]-120)-y0)*far];eye=[eye[0]+(want[0]-eye[0])*e,eye[1]+(want[1]-eye[1])*e,z]}
@@ -138,7 +142,7 @@ const QUAD=[['front','앞'],['left','왼쪽'],['back','뒤'],['top','위']];
 function view3d(){const w=cv.clientWidth,h=cv.clientHeight,wide=bag?2.05:1.8,f=[wide/zoom,2.02/zoom];if(!quad)return draw(cv,yaw,tilt,ft,true,eye,f,0,legs);
  QUAD.forEach(([k,n],q)=>{const b=[q%2*w/2,(q>>1)*h/2,w/2,h/2];draw(cv,...ANG[k],ft,true,eye,f,b,legs);
   const cx=cv.getContext('2d');cx.fillStyle='#6e6e73';cx.font='14px -apple-system,sans-serif';cx.fillText(n,12,22);cx.strokeStyle='#d2d2d7';cx.lineWidth=1;cx.strokeRect(0,0,w/2,h/2)})}
-function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(move&&view!=='day'){const T=move.frames.length/30;if(!hold)ft=(ft+dt*rate)%T;const e=1-Math.exp(-dt*10);yaw+=(toYaw-yaw)*e;tilt+=(toTilt-tilt)*e;zoom+=(toZoom-zoom)*e;z+=(toZ-z)*e;middle(e);view3d();beat();if(!hold)$('time').value=Math.round(ft*30)}requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(move&&view!=='day'){const T=move.frames.length/30;if(!hold)ft=(ft+dt*rate*(rate<1?pace(move.fx,ft,bag):1))%T;const e=1-Math.exp(-dt*10);yaw+=(toYaw-yaw)*e;tilt+=(toTilt-tilt)*e;zoom+=(toZoom-zoom)*e;z+=(toZ-z)*e;middle(e);view3d();beat();if(!hold)$('time').value=Math.round(ft*30)}requestAnimationFrame(loop)}
 const fingers=new Map();let pinch=0;
 cv.onpointerdown=e=>{fingers.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);pinch=0};
 cv.onpointermove=e=>{const a=fingers.get(e.pointerId);if(!a)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];fingers.set(e.pointerId,[e.clientX,e.clientY]);
@@ -152,7 +156,7 @@ $('hold').onclick=()=>setHold(!hold);$('time').oninput=()=>{setHold(true);ft=$('
 function tempo(r){rate=r;$('tempo').textContent=r===1?'실제 속도':'레슨 속도'}$('tempo').onclick=()=>tempo(rate===1?1/3:1);
 let on=-1;
 const beatAt=()=>{let k=0;dr.b.forEach((b,m)=>{if(ft>=b[0]-.001)k=m});return k};
-function beat(){const k=beatAt();if(k===on)return;on=k;$('now').textContent=dr.b[k][2];$('nowfoot').textContent=dr.b[k][3];[...$('beats').children].forEach((li,m)=>li.firstChild.classList.toggle('on',m===k))}
+function beat(){const g=guardNow(move.fx,ft),k=beatAt(),key=k+(g?'!':'');if(key===on)return;on=key;$('now').textContent=dr.b[k][2];$('nowfoot').textContent=g?g.say:dr.b[k][3];$('nowfoot').className=g?'foe':'';[...$('beats').children].forEach((li,m)=>li.firstChild.classList.toggle('on',m===k))}
 function toBeat(k){const n=dr.b.length;k=(k+n)%n;setHold(true);ft=dr.b[k][1];$('time').value=Math.round(ft*30);beat()}
 $('b0').onclick=()=>toBeat(beatAt()-1);$('b1').onclick=()=>toBeat(beatAt()+1);
 
@@ -165,7 +169,7 @@ function setSeg(k){seg=k;const rope=rd.k==='rope';dr=rope?rd.p[k]:D[rd.d[k]];mar
  [...$('segs').children].forEach((b,j)=>b.textContent=rope?`${j+1}분째`:SEG[j]);
  $('t').textContent=dr.n;$('why').textContent=rope?rd.w:dr.w;move=rope?null:motion(rd.d[k]);bag=rd.k==='bag';$('figbox').hidden=rope;
  $('beats').replaceChildren(...dr.b.map((b,j)=>{const li=el('li'),box=el(rope?'div':'button',rope?'rope':''),dl=el('dl');
-  if(rope){box.append(el('h4','',b[0]),el('p','',b[1]))}else{const h=el('h4');h.append(el('span','',j+1),b[2]);['발','손','몸'].forEach((n,m)=>dl.append(el('dt','',n),el('dd','',b[3+m])));box.append(h,dl);box.onclick=()=>{toBeat(j);$('figbox').scrollIntoView({block:'start',behavior:'smooth'})}}li.append(box);return li}));
+  if(rope){box.append(el('h4','',b[0]),el('p','',b[1]))}else{const h=el('h4');h.append(el('span','',j+1),b[2]);['발','손','몸'].forEach((n,m)=>dl.append(el('dt','',n),el('dd','',b[3+m])));box.append(h,dl);box.onclick=()=>{toBeat(j);const g=!quad&&!legs&&move.fx.guard.find(g=>g.a===b[0]);if(g)setAngle(bag?'back':'front');$('figbox').scrollIntoView({block:'start',behavior:'smooth'})}}li.append(box);return li}));
  $('bagbox').hidden=!bag;$('bagnote').textContent=dr.bag||'';$('note').hidden=rope;if(!rope){$('time').max=move.frames.length-1;$('stopat').textContent=dr.x;$('ref').textContent='근거: '+dr.s;eye=[...C0]}}
 for(const [j] of SEG.entries()){const b=el('button');b.dataset.s=j;b.onclick=()=>{if(clockId)return;setSeg(j)};$('segs').append(b)}
 
