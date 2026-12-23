@@ -1,7 +1,7 @@
 // plan.js를 검사해 하루 구성(DAY)에 넣는다. 하나라도 어긋나면 DAY를 건드리지 않는다.
 const HOP=Object.fromEntries(ROPE.flatMap(r=>r.p.map(p=>[p.m,{p,r}])));
 const GROUP=Object.fromEntries(SHADOW.flatMap(r=>r.d.map(i=>[i,r])));
-const PRIVATE=/@|https?:|www\.|\d\s?(kg|킬로|kcal)|심박|수술|병원|의사|진료|진단|부상|처방|\d{4}/i;
+const PRIVATE=/@|https?:|www\.|\d\s?(kg|킬로|kcal)|심박|수술|병원|의사|진료|진단|부상|처방|통증|피로|컨디션|몸 ?상태|지난번|지난주|어제|그제|지쳤|아팠|아파서|다쳤|다쳐서|나았|회복|\d{4}/i;
 function planErrors(P){const e=[],arr=x=>Array.isArray(x)?x:[];
  if(!P||typeof P!=='object')return['계획이 없어'];
  for(const k of Object.keys(P))if(!['date','focus','notes','rope','shadow','bag'].includes(k))e.push('모르는 항목: '+k);
