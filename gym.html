@@ -110,7 +110,7 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}summar
 <div class="row" style="padding:12px 0 0"><button class="act quiet" id="resume">더 하기</button><button class="act quiet" id="clear">처음부터 다시</button></div>
 </div>
 </main>
-<script src="common.js?22ce8dc1"></script><script src="figure.js?08d8aef8"></script><script src="lifts.js?437cf63a"></script><script src="gym-planner.js?0fd8c363"></script>
+<script src="common.js?22ce8dc1"></script><script src="figure.js?08d8aef8"></script><script src="lifts.js?3407018c"></script><script src="gym-planner.js?0fd8c363"></script>
 <script>document.write('<script src="gym-plan.js?'+Date.now()+'"><\/script>')</script>
 <script>
 const PLAN_OK=typeof GYM!=='undefined'&&!gymErrors(GYM).length?GYM:null,NOW=planToday();
@@ -188,7 +188,7 @@ $('how').onclick=()=>{pick(cur().id);go('learn')};
 for(const [v,t] of [[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4 이상']]){const b=el('button','',t);b.dataset.r=v;b.onclick=()=>{cur().rir=v;save();press('rirs','r',v)};$('rirs').append(b)}
 
 // ---------- 결과
-function result(st){const w=(L,kg)=>!L.step?'맨몸':kg==null?(L.light==='맨몸부터'?'맨몸':'무게 안 적음'):kgText(L,kg),o=[`헬스 결과 ${st.day} 전신 ${st.base}${st.cut==='full'?'':' '+CUT[st.cut]}`];let i=0;
+function result(st){const w=(L,kg)=>!L.step?'맨몸':kg==null?({'맨몸부터':'맨몸','빈 봉부터':'빈 봉'}[L.light]||'무게 안 적음'):kgText(L,kg),o=[`헬스 결과 ${st.day} 전신 ${st.base}${st.cut==='full'?'':' '+CUT[st.cut]}`];let i=0;
  for(const it of st.items){const L=LIFTS[it.id];if(!it.log.length)continue;const same=it.log.every(x=>x[0]===it.log[0][0]),n=x=>x+(L.hold?'초':'회');
   o.push(`${++i}. ${L.n}${it.id!==it.from?`(${LIFTS[it.from].n} 대신)`:''}: ${same?`${w(L,it.log[0][0])} × ${it.log.map(x=>x[1]).join(', ')}${L.hold?'초':'회'}`:it.log.map(x=>`${w(L,x[0])} × ${n(x[1])}`).join(', ')}${L.side?' (좌우 각각)':''}${it.rir!=null?`, 마지막에 ${it.rir===4?'4번 이상':it.rir+'번'} 남음`:''}`)}
  const no=st.items.filter(it=>!it.log.length).map(it=>LIFTS[it.from].n);if(no.length)o.push('안 한 운동: '+no.join(', '));if(!i)return'아직 끝낸 세트가 없어.';return o.join('\n')}
