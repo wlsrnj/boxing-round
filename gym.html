@@ -110,7 +110,7 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}summar
 <div class="row" style="padding:12px 0 0"><button class="act quiet" id="resume">더 하기</button><button class="act quiet" id="clear">처음부터 다시</button></div>
 </div>
 </main>
-<script src="common.js?22ce8dc1"></script><script src="figure.js?08d8aef8"></script><script src="lifts.js?d6e4a0f5"></script><script src="gym-planner.js?b0e21eff"></script>
+<script src="common.js?22ce8dc1"></script><script src="figure.js?08d8aef8"></script><script src="lifts.js?437cf63a"></script><script src="gym-planner.js?0fd8c363"></script>
 <script>document.write('<script src="gym-plan.js?'+Date.now()+'"><\/script>')</script>
 <script>
 const PLAN_OK=typeof GYM!=='undefined'&&!gymErrors(GYM).length?GYM:null,NOW=planToday();
@@ -121,14 +121,15 @@ const lineText=it=>`${kgText(LIFTS[it.id],it.kg)} · ${it.sets}세트 × ${repTe
 const press=(box,key,val)=>{for(const b of $(box).children)b.setAttribute('aria-pressed',b.dataset[key]==val)};
 
 // ---------- 오늘 기록: 이 폰에만 저장한다
-const KEY='gym-today',fresh=(base,cut)=>({day:NOW,plan:JSON.stringify(PLAN_OK),base,cut,at:0,end:0,items:gymDay(PLAN_OK,base,cut).map(it=>({...it,from:it.id,now:{kg:it.kg,reps:it.reps},log:[],rir:null}))});
-let st=null;try{st=JSON.parse(localStorage.getItem(KEY))}catch{}
+const KEY='gym-today',MADE=JSON.stringify([PLAN_OK,BASE]),stored=k=>JSON.parse(localStorage.getItem(k)?.replaceAll('"curl"','"lycurl"')??null);// 없어진 시티드 레그컬 기록은 라잉으로 읽는다
+const fresh=(base,cut)=>({day:NOW,plan:MADE,base,cut,at:0,end:0,items:gymDay(PLAN_OK,base,cut).map(it=>({...it,from:it.id,now:{kg:it.kg,reps:it.reps},log:[],rir:null}))});
+let st=null;try{st=stored(KEY)}catch{}
 const started=()=>st.items.some(it=>it.log.length);
 const LAST='gym-last',begun=s=>s.items.some(it=>it.log.length),live=s=>begun(s)&&Date.now()-(s.last||0)<6*36e5;// 밤 12시를 넘겨도 하던 운동은 6시간까지 이어 간다
 const sound=s=>s&&typeof s.day==='string'&&Array.isArray(s.items)&&s.items.length&&s.items.every(it=>LIFTS[it.id]&&Array.isArray(it.log)&&it.now)&&BASE[s.base]&&CUT[s.cut];
-let old=null;try{old=JSON.parse(localStorage.getItem(LAST))}catch{}if(!sound(old))old=null;
+let old=null;try{old=stored(LAST)}catch{}if(!sound(old))old=null;
 if(sound(st)&&begun(st)&&st.day!==NOW&&!live(st)){old=st;try{localStorage.setItem(LAST,JSON.stringify(old))}catch{}st=null}
-if(!sound(st)||!begun(st)&&(st.day!==NOW||st.plan!==JSON.stringify(PLAN_OK)))st=fresh(PLAN_OK?.base||'A',PLAN_OK?.cut||'full');
+if(!sound(st)||!begun(st)&&(st.day!==NOW||st.plan!==MADE))st=fresh(PLAN_OK?.base||'A',PLAN_OK?.cut||'full');
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};save();
 function change(base,cut){const old=st,cur=st.items[st.at]?.from;st=fresh(base,cut);for(const o of old.items){if(!o.log.length&&o.id===o.from)continue;const k=st.items.findIndex(x=>x.from===o.from);if(k>=0)st.items[k]={...o,sets:st.items[k].sets};else if(o.log.length)st.items.push({...o,sets:o.log.length})}
  const k=st.items.findIndex(x=>x.from===cur);st.at=k<0?0:k;st.end=old.end;if(begun(old)){st.day=old.day;st.last=old.last}save();day()}
