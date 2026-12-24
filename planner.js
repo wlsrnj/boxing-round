@@ -1,6 +1,6 @@
 // plan.js를 검사해 하루 구성(DAY)에 넣는다. 하나라도 어긋나면 DAY를 건드리지 않는다.
 const HOP=Object.fromEntries(ROPE.flatMap(r=>r.p.map(p=>[p.m,{p,r}])));
-const GROUP=Object.fromEntries(SHADOW.flatMap(r=>r.d.map(i=>[i,r])));
+const GROUP=Object.fromEntries([...SHADOW,...MORE].flatMap(r=>r.d.map(i=>[i,r])));
 function planErrors(P){const e=[],arr=x=>Array.isArray(x)?x:[];
  if(!P||typeof P!=='object')return['계획이 없어'];
  for(const k of Object.keys(P))if(!['date','focus','notes','rope','shadow','bag'].includes(k))e.push('모르는 항목: '+k);
@@ -13,7 +13,7 @@ function planErrors(P){const e=[],arr=x=>Array.isArray(x)?x:[];
   if(!Array.isArray(r)||r.length!==3)return e.push(at+': 동작은 세 개');
   for(const x of r)if(!Object.hasOwn(ok,x))e.push(`${at}: 없는 동작 ${x}`);
   if(new Set(r).size<2||new Set(r).size<3&&r.filter(x=>x===r[0]).length<2)e.push(at+': 기본 동작만 두 번까지 넣을 수 있고 변형이 하나는 있어야 해')});
- const seen=new Set(arr(P.shadow).flat());for(const x of new Set(arr(P.bag).flat())){if(!seen.has(x))e.push('백에만 있는 동작: '+x);if(/^upper_/.test(x))e.push('백에서는 턱 어퍼를 치지 않아: '+x)}
+ const seen=new Set(arr(P.shadow).flat());for(const x of new Set(arr(P.bag).flat())){if(!seen.has(x))e.push('백에만 있는 동작: '+x);if(/^upper_/.test(x))e.push('백에서는 턱 어퍼를 치지 않아: '+x);if(/^sway_/.test(x))e.push('스웨이 동작은 섀도우에서만 해: '+x)}
  return e}
 function segNames(ids){const v=[];return ids.map(x=>{if(x===ids[0])return'기본';if(!v.includes(x))v.push(x);return'변형 '+(v.indexOf(x)+1)})}
 function applyPlan(P){if(planErrors(P).length)return null;
