@@ -64,7 +64,9 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}summar
 <div class="sec"><h3>오늘 할 운동</h3><div id="items"></div></div>
 <div class="sec"><h3>정리 3분</h3><p class="soft">천천히 걸으면서 숨을 고르고 물을 마셔.</p></div>
 <button class="act" id="start" style="margin-top:26px">운동 시작</button>
+<button class="act quiet" id="lastsave" style="margin-top:10px" hidden></button>
 <button class="act quiet" id="lastcopy" style="margin-top:10px" hidden></button>
+<div class="rec" id="coach" hidden></div>
 <details><summary>언제 무게를 올릴까</summary><ul id="ways"><li>모든 세트에서 정한 횟수를 채우고 2번 넘게 남으면(레그컬과 카프레이즈는 1번 넘게), 다음에는 횟수를 1~2번 늘려.</li><li>모든 세트가 2번씩 늘면 무게를 가장 작은 단위로 올리고 처음 횟수로 돌아가.</li><li>다음 복싱에서 어깨나 다리가 무거웠으면 그대로 둬.</li><li>한 운동에서 한 번에 한 가지만 바꿔. 아프면 그 운동은 멈춰.</li></ul></details>
 <details><summary>이렇게 짠 이유</summary><ul class="how" id="basis"></ul></details>
 </div>
@@ -104,13 +106,14 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}summar
 </div>
 
 <div id="v-end" class="pad" hidden style="padding-top:28px">
-<h1>수고했어</h1><p class="soft" style="margin-top:6px">천천히 걸으면서 3분 동안 숨을 골라. 아래 글을 복사해 듀엣에 붙이면 기록으로 남아. 여기 적은 숫자는 이 폰에만 있어.</p>
+<h1 id="e-h">수고했어</h1><p class="soft" id="e-say" style="margin-top:6px"></p>
 <textarea id="out" readonly aria-label="오늘 결과"></textarea>
-<button class="act" id="copy" style="margin-top:12px">결과 복사</button>
-<div class="row" style="padding:12px 0 0"><button class="act quiet" id="resume">더 하기</button><button class="act quiet" id="clear">처음부터 다시</button></div>
+<div class="rec" id="rec" hidden></div>
+<button class="act quiet" id="copy" style="margin-top:12px">결과 복사</button>
+<div class="row" id="e-row" style="padding:12px 0 0"><button class="act quiet" id="resume">더 하기</button><button class="act quiet" id="clear">처음부터 다시</button></div>
 </div>
 </main>
-<script src="common.js?22ce8dc1"></script><script src="figure.js?08d8aef8"></script><script src="lifts.js?2e6f1bb1"></script><script src="gym-planner.js?41813e3c"></script>
+<script src="common.js?22ce8dc1"></script><script src="figure.js?08d8aef8"></script><script src="lifts.js?2e6f1bb1"></script><script src="gym-planner.js?41813e3c"></script><script src="record.js?5724a7da"></script>
 <script>document.write('<script src="gym-plan.js?'+Date.now()+'"><\/script>')</script>
 <script>
 const PLAN_OK=typeof GYM!=='undefined'&&!gymErrors(GYM).length?GYM:null,NOW=planToday();
@@ -122,7 +125,8 @@ const press=(box,key,val)=>{for(const b of $(box).children)b.setAttribute('aria-
 
 // ---------- 오늘 기록: 이 폰에만 저장한다
 const KEY='gym-today',MADE=JSON.stringify([PLAN_OK,BASE]),stored=k=>JSON.parse(localStorage.getItem(k)?.replaceAll('"curl"','"lycurl"')??null);// 없어진 시티드 레그컬 기록은 라잉으로 읽는다
-const fresh=(base,cut)=>({day:NOW,plan:MADE,base,cut,at:0,end:0,items:gymDay(PLAN_OK,base,cut).map(it=>({...it,from:it.id,now:{kg:it.kg,reps:it.reps},log:[],rir:null}))});
+const newId=()=>crypto.randomUUID?.()??'';// 기록 하나에 번호 하나. 두 번 보내도 한 번만 남는다
+const fresh=(base,cut)=>({id:newId(),day:NOW,plan:MADE,base,cut,at:0,end:0,items:gymDay(PLAN_OK,base,cut).map(it=>({...it,from:it.id,now:{kg:it.kg,reps:it.reps},log:[],rir:null}))});
 let st=null;try{st=stored(KEY)}catch{}
 const started=()=>st.items.some(it=>it.log.length);
 const LAST='gym-last',begun=s=>s.items.some(it=>it.log.length),live=s=>begun(s)&&Date.now()-(s.last||0)<6*36e5;// 밤 12시를 넘겨도 하던 운동은 6시간까지 이어 간다
@@ -130,9 +134,10 @@ const sound=s=>s&&typeof s.day==='string'&&Array.isArray(s.items)&&s.items.lengt
 let old=null;try{old=stored(LAST)}catch{}if(!sound(old))old=null;
 if(sound(st)&&begun(st)&&st.day!==NOW&&!live(st)){old=st;try{localStorage.setItem(LAST,JSON.stringify(old))}catch{}st=null}
 if(!sound(st)||!begun(st)&&(st.day!==NOW||st.plan!==MADE))st=fresh(PLAN_OK?.base||'A',PLAN_OK?.cut||'full');
+st.id||=newId();if(old&&!old.id){old.id=newId();try{localStorage.setItem(LAST,JSON.stringify(old))}catch{}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};save();
 function change(base,cut){const old=st,cur=st.items[st.at]?.from;st=fresh(base,cut);for(const o of old.items){if(!o.log.length&&o.id===o.from)continue;const k=st.items.findIndex(x=>x.from===o.from);if(k>=0)st.items[k]={...o,sets:st.items[k].sets};else if(o.log.length)st.items.push({...o,sets:o.log.length})}
- const k=st.items.findIndex(x=>x.from===cur);st.at=k<0?0:k;st.end=old.end;if(begun(old)){st.day=old.day;st.last=old.last}save();day()}
+ const k=st.items.findIndex(x=>x.from===cur);st.at=k<0?0:k;st.end=old.end;if(begun(old)){st.id=old.id;st.day=old.day;st.last=old.last}save();day()}
 
 // ---------- 개요
 const thumb=(c,id)=>{const L=LIFTS[id],M=lifting(id);draw(c,...(L.look||ANG.angle),L.b[Math.min(1,L.b.length-1)][1],false,M.focus.body.slice(1),[Math.max(...M.fit)*.86,Math.max(...M.fit)*.86],0,false,M)};
@@ -142,7 +147,7 @@ function day(){press('bases','b',st.base);press('cuts','c',st.cut);const n=gymMi
  $('cutnote').textContent={full:'지난번에 A를 했으면 이번에는 B. 이틀 연속으로는 하지 마.',short:'무게는 그대로 두고 두 세트씩만. 바쁜 날이나 열흘 넘게 쉰 날에 골라.',upper:'다음 날 복싱이나 스파링이 있으면 이걸로. 다리를 아껴 둬.'}[st.cut];
  $('goal').replaceChildren();if(PLAN_OK)for(const [t,L] of [['집중할 것',PLAN_OK.focus],['지킬 것',PLAN_OK.notes]])if(L.length){const u=el('ul','how');u.append(...L.map(x=>el('li','',x)));$('goal').append(el('h3','',t),u)}
  $('items').replaceChildren(...st.items.map(it=>{const b=el('button','it');card(b,it.id,lineText(it),it.log.length?`${it.log.length}/${it.sets}`:'배우기');b.onclick=()=>{pick(it.id);go('learn')};return b}));
- $('start').textContent=started()?'이어서 하기':'운동 시작';$('lastcopy').hidden=!old;if(old)$('lastcopy').textContent=lastName()}
+ $('start').textContent=started()?'이어서 하기':'운동 시작';$('lastcopy').hidden=!old;if(old)$('lastcopy').textContent=lastName();$('lastsave').hidden=!(old&&Rec.on&&old.id&&Rec.state(old.id)==='draft'&&begun(old));if(old)$('lastsave').textContent=lastName().replace('결과 복사','기록 저장');Rec.last($('coach'),'gym')}
 const lastName=()=>`${+old.day.slice(5,7)}월 ${+old.day.slice(8)}일 결과 복사`;
 $('basis').append(...[['두 번으로 나눈 이유','한 주 총량이 같으면 전신과 부위별은 효과가 비슷했어. 요일이 매주 달라서, 한 번만 해도 온몸이 되는 전신을 골랐어.','https://doi.org/10.1519/jsc.0000000000004774'],['세 세트, 두세 번 남기기','힘을 기르는 데는 운동마다 2~3세트가 좋았고, 끝까지 쥐어짜도 뚜렷이 더 낫지는 않았어.','https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/'],['쉬는 시간','60초보다 길게 쉬면 근육량에 조금 유리할 수 있고, 90초를 넘으면 차이가 뚜렷하지 않았어.','https://www.frontiersin.org/articles/10.3389/fspor.2024.1429789/full'],['바쁜 날에는 세트만 줄이기','무게를 지키면 적은 세트로도 힘이 오래 유지됐어. 운동선수를 본 자료는 부족해.','https://doi.org/10.1519/jsc.0000000000003964'],['처음 세트 수','근육량에는 부위마다 한 주 10세트쯤이 더 유리했지만, 복싱을 같이 하니까 적게 시작해서 늘려. 시작 세트 수와 A, B의 조합은 내 제안이야.','https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/']].map(([h,x,u])=>{const li=el('li'),a=el('a','','자료');a.href=u;a.target='_blank';a.rel='noopener';li.append(el('b','',h+'. '),x+' ',a);return li}));
 
@@ -197,10 +202,19 @@ $('copy').onclick=()=>copy($('out').value,$('copy'),'결과 복사');$('lastcopy
 $('finish').onclick=()=>{st.end=0;save();go('end')};$('resume').onclick=()=>{const j=left();if(j>=0&&full(cur()))st.at=j;save();go('work')};
 let sure=0;$('clear').onclick=()=>{if(Date.now()-sure>4000){sure=Date.now();$('clear').textContent='정말 지울까?';setTimeout(()=>$('clear').textContent='처음부터 다시',4000);return}sure=0;st=fresh(st.base,st.cut);save();$('clear').textContent='처음부터 다시';go('day')};
 
+// ---------- 기록 저장
+let ended=st;const recBox=Rec.box($('rec'),'gym');
+const payload=s=>({date:s.day,base:s.base,cut:s.cut,items:s.items.map(it=>{const L=LIFTS[it.id],F=LIFTS[it.from],row=it.id===it.from&&BASE[s.base].find(r=>r[0]===it.id);
+ return{plan:F.n,alias:F.s||'',did:L.n,sets:it.sets,reps:it.reps,from:row?row[2]:null,step:L.step||0,light:{'맨몸부터':'맨몸','빈 봉부터':'빈 봉'}[L.light]||'',hold:!!L.hold,side:!!L.side,one:!!L.one,assist:!!L.assist,spare:{'2~3':2,'1~2':1}[it.left]||0,log:it.log,rir:it.rir}})});
+function finish(s){ended=s;const now=s===st;$('out').value=result(s);$('e-h').textContent=now?'수고했어':lastName().replace(' 결과 복사','');$('e-row').hidden=!now;
+ $('e-say').textContent=(now?'천천히 걸으면서 3분 동안 숨을 골라. ':'')+(Rec.on?'아래 숫자가 맞는지 보고 기록 저장을 눌러.':'아래 글을 복사해 듀엣에 붙이면 기록으로 남아. 여기 적은 숫자는 이 폰에만 있어.');
+ if(begun(s)&&s.id)recBox.open(s.id,()=>payload(s),()=>`기록 저장 (${s.items.reduce((a,it)=>a+it.log.length,0)}세트)`);else $('rec').hidden=true}
+$('lastsave').onclick=()=>go('end',old);
+
 // ---------- 화면
 let lock=null;const awake=async()=>{try{if(view==='work'&&!document.hidden)lock=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}}catch{}};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&planToday()!==NOW&&!live(st))return location.reload();awake();tick()});
-function go(v){view=v;for(const b of document.querySelectorAll('nav button'))b.dataset.v===v||v==='end'&&b.dataset.v==='work'?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');for(const x of ['day','learn','work','end'])$('v-'+x).hidden=x!==v;
- $(v==='work'?'w-stage':'l-stage').append($('stage'));if(v==='day')day();if(v==='learn')pick(liftId||st.items[0].id);if(v==='work'){liftId=null;flip=false;work()}if(v==='end')$('out').value=result(st);awake();scrollTo(0,0)}
+function go(v,which=st){view=v;for(const b of document.querySelectorAll('nav button'))b.dataset.v===v||v==='end'&&b.dataset.v==='work'?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');for(const x of ['day','learn','work','end'])$('v-'+x).hidden=x!==v;
+ $(v==='work'?'w-stage':'l-stage').append($('stage'));if(v==='day')day();if(v==='learn')pick(liftId||st.items[0].id);if(v==='work'){liftId=null;flip=false;work()}if(v==='end')finish(which);awake();scrollTo(0,0)}
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>go(b.dataset.v);
 for(const b of $('bases').children)b.onclick=()=>change(b.dataset.b,st.cut);for(const b of $('cuts').children)b.onclick=()=>change(st.base,b.dataset.c);
 $('start').onclick=$('back2').onclick=()=>{const j=left();if(!(st.end>0)&&j>=0&&full(cur())){st.at=j;save()}go('work')};$('pick').onchange=()=>pick($('pick').value);$('hold').onclick=()=>setHold(!hold);$('time').oninput=()=>{setHold(true);ft=$('time').value/30;beat()};$('tempo').onclick=()=>tempo(rate===1?1/3:1);
