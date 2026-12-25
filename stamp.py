@@ -1,6 +1,6 @@
 """Give each script an address that changes with its content, so phones never mix old and new files."""
 import hashlib, re
-FILES = ("common.js", "moves.js", "day.js", "figure.js", "react.js", "rope.js", "planner.js", "lifts.js", "gym-planner.js")
+FILES = ("common.js", "moves.js", "day.js", "figure.js", "react.js", "rope.js", "planner.js", "lifts.js", "gym-planner.js", "record.js")
 for page in ("index.html", "gym.html"):
     h = open(page, encoding="utf8").read()
     for f in FILES:
