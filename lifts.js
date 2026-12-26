@@ -22,8 +22,8 @@ const ankle=f=>{const T=unit(f.toe),N=unit(add(f.up,T,-f.up.reduce((s,x,j)=>s+x*
 const footAt=(an,toe,up)=>{const q=ankle({ball:[0,0,0],toe,up});return{ball:add(an,q.an,-1),toe,up}};
 // 바닥을 디딘 발: p 뒤꿈치를 든 각도, z 바닥에서 뜬 높이, dir 왼쪽으로 돌린 각도
 const stand=(x,y,{p=0,z=0,dir=0}={})=>{const c=Math.cos(p),s=Math.sin(p),d=[-Math.sin(dir),-Math.cos(dir)],q=p*Math.max(0,Math.min(1,z/60));return{ball:[x,y,25+z],toe:[d[0]*c,d[1]*c,-s],up:[d[0]*s,d[1]*s,c],tip:[d[0]*Math.cos(q),d[1]*Math.cos(q),-Math.sin(q)]}};
-// 구간: [끝나는 때(초), 그때의 값들, 'in' 점점 빠르게 | 'out' 점점 느리게 | 'line' 같은 빠르기로]
-const EASE={line:u=>u,in:u=>u*u,out:u=>1-(1-u)*(1-u)};
+// 구간: [끝나는 때(초), 그때의 값들, 'in' 점점 빠르게 | 'out' 점점 느리게]
+const EASE={in:u=>u*u,out:u=>1-(1-u)*(1-u)};
 const along=(K,t)=>{let a=0,x=K[0];for(const y of K){if(t<=y[0]){const e=(EASE[y.at(-1)]||smooth)(y[0]>a?(t-a)/(y[0]-a):1);return y.slice(1).filter(v=>typeof v==='number').map((v,j)=>x[j+1]+(v-x[j+1])*e)}[a,x]=[y[0],y]}return x.slice(1).filter(v=>typeof v==='number')};
 const box=(k,c,u,v,w)=>({k,box:[c,w,u,v]}),bar=(p,q,r=20,k='m')=>({k,r,p,q}),rod=(p,q)=>bar(p,q,17,'k'),wire=(...p)=>p.slice(1).map((q,i)=>bar(p[i],q,6,'c'));
 const dumb=(c,d)=>{d=unit(d);return[rod(add(c,d,-70),add(c,d,70)),bar(add(c,d,-115),add(c,d,-85),52,'d'),bar(add(c,d,85),add(c,d,115),52,'d')]};
@@ -40,10 +40,10 @@ const WHY={
  turn:['회전 위주의 근력운동을 8주 더한 복서들은 복싱만 한 쪽보다 훅이 더 늘었어. 한 체육관 31명의 결과야. 이 운동은 그 연구의 회전 운동과 비슷하게 고른 거야. (Pinto 외 2026)','https://www.mdpi.com/2075-4663/14/5/194'],
  calf:['종아리 운동이 펀치를 키운다는 자료는 찾지 못했어. 계속 뛰는 스텝을 버티려고 넣은 내 제안이야.',''],
  core:['몸통 운동이 펀치를 키우는지 본 복싱 연구는 아직 적어. 자세를 버티는 힘을 기르려고 넣었어. (PeerJ 2025 검토)','https://pmc.ncbi.nlm.nih.gov/articles/PMC12318507/'],
- carry:['한 손에 평균 25kg 덤벨을 들고 걸을 때 반대쪽 옆구리는 엎드려 버티는 플랭크와 비슷하게 힘을 썼어. 든 쪽은 플랭크보다 덜 썼어. 젊은 성인 18명의 결과이고, 펀치를 본 연구는 아니야. (Ellestad 외 2024) 20초는 NSCA 코치 글의 10~20초 제안을 참고한 시작값이야.','https://pmc.ncbi.nlm.nih.gov/articles/PMC11042841/']};
+ carry:['한 손에 평균 25kg 덤벨을 들고 서서 버틸 때 반대쪽 옆구리는 엎드려 버티는 플랭크와 비슷하게 힘을 썼어. 든 쪽은 플랭크보다 덜 썼고, 허리 근육은 걸을 때 더 썼어. 젊은 성인 18명의 결과이고, 펀치를 본 연구는 아니야. (Ellestad 외 2024) 20초는 NSCA 코치 글이 걷기에 권한 10~20초를 버티기에 옮긴 내 제안이야.','https://pmc.ncbi.nlm.nih.gov/articles/PMC11042841/']};
 
 // n 이름, w 하는 이유, why 근거, step 무게를 바꾸는 단위(kg, 0이면 맨몸), one 한 손 무게, side 좌우 따로, hold 초로 버티기, warm 준비세트 수, part 부위, tip 무게 고르는 법
-// old 더 쓰지 않는 동작, look 처음 보는 방향, light 무게를 안 정했을 때 보일 말, assist 무게가 클수록 쉬운 기구, r 다른 운동 대신 할 때의 횟수, cut 끝나면 이어지지 않고 처음 자리로 돌아가는 동작
+// old 더 쓰지 않는 동작, look 처음 보는 방향, light 무게를 안 정했을 때 보일 말, assist 무게가 클수록 쉬운 기구, r 다른 운동 대신 할 때의 횟수
 // b 단계: [시작(초), 보여 줄 때, 이름, 발, 손, 몸], key 움직임, make 그 순간의 인형과 기구
 // 45도 레그프레스: 발판이 비스듬히 위로(D) 움직인다. T 발판에서 발끝 쪽, N 발등 쪽
 const SLED={hip:[0,0,330],D:[0,-Math.SQRT1_2,Math.SQRT1_2],T:[0,Math.SQRT1_2,Math.SQRT1_2],N:[0,Math.SQRT1_2,-Math.SQRT1_2]};
@@ -270,19 +270,15 @@ bug:{look:[-1.25,.25],alt:'carry',n:'데드버그',part:'몸통',step:0,side:1,w
  no:['허리가 뜨면 덜 뻗어.','숨을 참지 마.','빨리 하지 마.'],
  make([u]){const a=1.3*u,leg=g=>g<0?[-100,-441-405*u,540-375*u]:[100,-441,540];return body({hip:[0,0,104],lean:Math.PI/2,grip:(g,S)=>g>0?add(S,[0,Math.sin(a),Math.cos(a)],640):add(S,[0,0,1],640),elbow:g=>[g*1,-.3,0],sole:g=>footAt(leg(g),[0,.05,1],[0,1,0]),knee:()=>[0,-.4,1]})},
  gear:()=>[box('s',[0,60,-14],[420,0,0],[0,950,0],[0,0,10])]},
-// 다섯 걸음(s 0~5): 왼발부터 번갈아 딛고 마지막에 두 발을 모은다. c는 앉은 깊이
-carry:{look:[-.75,.14],cut:1,r:20,light:'가볍게부터',n:'수트케이스 캐리',part:'몸통',step:2,one:1,side:1,hold:1,why:'carry',w:'덤벨을 한 손에만 들고 천천히 걸어. 몸이 한쪽으로 꺾이지 않게 옆구리로 버티는 힘을 길러.',tip:'한 손 무게야. 몸이 기울지 않고 20초를 걸을 수 있는 무게로. 걸을 자리가 없으면 든 채로 서서 버텨.',
- key:[[.3,1,0],[1.3,0,0],[1.7,0,0],[2.3,0,.5,'in'],[4.7,0,4.5,'line'],[5.3,0,5,'out'],[5.6,0,5],[6.7,1,5],[7,1,5]],
+// c는 앉은 깊이
+carry:{look:[-.75,.14],r:20,light:'가볍게부터',n:'수트케이스 홀드',part:'몸통',step:2,one:1,side:1,hold:1,why:'carry',w:'덤벨을 한 손에만 들고 서서 버텨. 몸이 한쪽으로 꺾이지 않게 옆구리로 버티는 힘을 길러.',tip:'한 손 무게야. 몸이 기울지 않고 20초를 버틸 수 있는 무게로. 걸을 자리가 있으면 든 채로 천천히 걸어도 돼.',
+ key:[[.3,1],[1.4,0],[4.6,0],[5.7,1],[6,1]],
  b:[[0,.2,'덤벨 잡기','덤벨 바로 옆에 골반너비로 서.','한 손으로 손잡이 가운데를 잡아. 손목은 곧게.','엉덩이와 무릎을 굽혀 내려가. 등은 곧게.'],
-  [.3,1.5,'똑바로 서기','두 발로 바닥을 밀어.','팔은 펴고 덤벨은 몸 옆에. 다리에 기대지 마.','양쪽 어깨 높이를 맞추고 배와 옆구리에 힘을 줘.'],
-  [1.7,3.05,'천천히 걷기','짧은 걸음으로 천천히.','반대쪽 팔은 편하게 흔들어.','덤벨 쪽으로도 반대쪽으로도 기울지 마. 숨은 계속 쉬어.'],
-  [5.3,6.5,'멈춰서 내려놓기','두 발을 골반너비로 나란히 두고 멈춰.','바닥에 닿을 때까지 놓지 마.','등을 곧게 편 채 엉덩이와 무릎을 굽혀. 손을 바꿔 반대쪽도 해.']],
- no:['몸이 한쪽으로 기울면 무게를 줄여.','어깨를 귀 쪽으로 으쓱하지 마.','서둘러 걷지 마.'],
- foot(g,s){const D=400,at=[0,.5,1.5,2.5,3.5,3.5],k=Math.min(5,Math.floor(s)+1),p=s-k+1,own=(k%2===1)===(g<0),was=Math.max(0,k-2),land=own?at[k]:at[k-1];
-  let y=land,z=0,a=0;if(own){y=mix(at[was],land,smooth(p));z=70*Math.sin(Math.PI*p);a=mix(k===1?0:.5,k===5?0:-.15,smooth(p))}else if(k>1)a=p<.3?-.15*(1-p/.3):k<5&&p>.6?.5*smooth((p-.6)/.4):0;else a=.5*smooth(Math.max(0,(p-.6)/.4));
-  return stand(g*100,640-D*y,{p:a,z:z+183*Math.max(0,-Math.sin(a)),dir:-g*.08})},
- make([c,s]){const F=[-1,1].map(g=>this.foot(g,s)),A=F.map(f=>ankle(f).an),m=mid(A[0],A[1]),y=m[1]+10,up=972-19*smooth(Math.min(1,2*s,10-2*s));
-  return body({hip:[0,y+300*c,mix(up,482,c)],lean:-1.05*c,nod:.55*c,grip:(g,S)=>g>0?[280,S[1]-10,S[2]-660]:add(S,unit([-.14,.3*Math.sin(Math.PI*(s-.5))*(1-c)*Math.min(1,s,5-s)-.9*c,-1]),640-90*c),elbow:g=>[g*.3,1,0],sole:g=>F[g<0?0:1],knee:ahead})},
+  [.3,1.3,'똑바로 일어서기','두 발로 바닥을 밀어.','팔은 펴고 덤벨을 몸 가까이.','등을 곧게 편 채 일어서.'],
+  [1.4,2.8,'서서 버티기','두 발에 무게를 똑같이 실어.','덤벨은 몸 옆에. 다리에 기대지 마. 빈손은 편하게 내려.','양쪽 어깨 높이를 맞춰. 덤벨 쪽으로도 반대쪽으로도 기울지 마. 숨은 계속 쉬어.'],
+  [4.6,5.3,'천천히 내려놓기','두 발은 그대로.','바닥에 닿을 때까지 놓지 마.','등을 곧게 편 채 엉덩이와 무릎을 굽혀. 손을 바꿔 반대쪽도 해.']],
+ no:['몸이 한쪽으로 기울면 무게를 줄여.','어깨를 귀 쪽으로 으쓱하지 마.','빈손으로 허벅지를 짚지 마.'],
+ make([c]){return body({hip:[0,42+300*c,mix(972,482,c)],lean:-1.05*c,nod:.55*c,grip:(g,S)=>g>0?[280,S[1]-10,S[2]-660]:add(S,unit([-.14,-.9*c,-1]),640-90*c),elbow:g=>[g*.3,1,0],sole:g=>stand(g*100,-60,{dir:-g*.08}),knee:ahead})},
  gear(v,b){const S=b.at(190,512);return dumb([280,S[1]-10,S[2]-660],[0,1,0])}}
 };
 // 인형과 카메라 자리. flip이면 좌우를 바꾼다
@@ -291,4 +287,4 @@ const flipX=f=>{const m=k=>{const o=k*6;return[-f[o],f[o+1],f[o+2],-f[o+3],f[o+4
 function lifting(id,flip=false){const key=id+(flip?'/':'');if(lifted[key])return lifted[key];const L=LIFTS[id],T=L.key.at(-1)[0],n=Math.round(T*30),at=t=>{t=((t%T)+T)%T;const v=along(L.key,t),P=L.make(v,t);return{f:flip?flipX(P.f):P.f,g:L.gear(v,P).map(g=>flip?flipG(g):g)}};
  const A=Array.from({length:n},(_,i)=>at(i/30)),span=ms=>{const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const {f} of A)for(const m of ms)for(let j=0;j<6;j++){const k=j%3;lo[k]=Math.min(lo[k],f[m*6+j]-PARTS[m][1]);hi[k]=Math.max(hi[k],f[m*6+j]+PARTS[m][1])}return{c:mid(lo,hi),d:lo.map((v,k)=>hi[k]-v)}};
  const all=span(PARTS.map((_,m)=>m)),arms=span([1,5,10,11,12,21,22,23]),feet=span([18,19,29,30]),w=Math.hypot(all.d[0],all.d[1])*.93/1000+.25,h=all.d[2]/1000+.45;
- return lifted[key]={cut:L.cut,frames:A.map(x=>x.f),gear:t=>at(t).g,fit:[Math.max(1.3,w),Math.max(1.3,h)],focus:{body:[1,...all.c],arms:[1.6,...arms.c],feet:[1.8,...feet.c]}}}
+ return lifted[key]={frames:A.map(x=>x.f),gear:t=>at(t).g,fit:[Math.max(1.3,w),Math.max(1.3,h)],focus:{body:[1,...all.c],arms:[1.6,...arms.c],feet:[1.8,...feet.c]}}}
