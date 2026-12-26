@@ -91,7 +91,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 </main>
 <script src="moves.js?7b3d2afb"></script><script src="day.js?5f756c87"></script>
 <script src="common.js?22ce8dc1"></script><script src="planner.js?2e22fa02"></script><script>for(const f of ['plan.js','gym-plan.js'])document.write('<script src="'+f+'?'+Date.now()+'"><\/script>')</script>
-<script src="figure.js?08d8aef8"></script><script src="react.js?b7a03ca9"></script><script src="rope.js?f594d202"></script>
+<script src="figure.js?b00a214b"></script><script src="react.js?b7a03ca9"></script><script src="rope.js?f594d202"></script>
 <script>
 const FR={};// 차이로 저장한 자세를 한 번만 풀어 둔다
 function motion(id){if(!FR[id]){const F=MOVES[id],out=[F[0]];for(let k=1;k<F.length;k++)out.push(out[k-1].map((v,j)=>v+F[k][j]));FR[id]={frames:out};effects(FR[id],D[id])}return FR[id]}
