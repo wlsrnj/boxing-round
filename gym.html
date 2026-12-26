@@ -110,7 +110,7 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}summar
 <div class="row" style="padding:12px 0 0"><button class="act quiet" id="resume">더 하기</button><button class="act quiet" id="clear">처음부터 다시</button></div>
 </div>
 </main>
-<script src="common.js?22ce8dc1"></script><script src="figure.js?08d8aef8"></script><script src="lifts.js?2e6f1bb1"></script><script src="gym-planner.js?41813e3c"></script>
+<script src="common.js?22ce8dc1"></script><script src="figure.js?08d8aef8"></script><script src="lifts.js?89a6261c"></script><script src="gym-planner.js?af69f884"></script>
 <script>document.write('<script src="gym-plan.js?'+Date.now()+'"><\/script>')</script>
 <script>
 const PLAN_OK=typeof GYM!=='undefined'&&!gymErrors(GYM).length?GYM:null,NOW=planToday();
@@ -121,7 +121,7 @@ const lineText=it=>`${kgText(LIFTS[it.id],it.kg)} · ${it.sets}세트 × ${repTe
 const press=(box,key,val)=>{for(const b of $(box).children)b.setAttribute('aria-pressed',b.dataset[key]==val)};
 
 // ---------- 오늘 기록: 이 폰에만 저장한다
-const KEY='gym-today',MADE=JSON.stringify([PLAN_OK,BASE]),stored=k=>JSON.parse(localStorage.getItem(k)?.replaceAll('"curl"','"lycurl"')??null);// 없어진 시티드 레그컬 기록은 라잉으로 읽는다
+const KEY='gym-today',MADE=JSON.stringify([PLAN_OK,BASE]),stored=k=>JSON.parse(localStorage.getItem(k)?.replaceAll('"curl"','"lycurl"').replaceAll('"from":"plank"','"from":"bug"')??null);// 없어진 시티드 레그컬 기록은 라잉으로, 사이드 플랭크 자리는 데드버그로 읽는다
 const fresh=(base,cut)=>({day:NOW,plan:MADE,base,cut,at:0,end:0,items:gymDay(PLAN_OK,base,cut).map(it=>({...it,from:it.id,now:{kg:it.kg,reps:it.reps},log:[],rir:null}))});
 let st=null;try{st=stored(KEY)}catch{}
 const started=()=>st.items.some(it=>it.log.length);
@@ -158,7 +158,7 @@ function pick(id){flip=false;show(id);$('pick').value=id;$('t').textContent=lift
  $('no').replaceChildren(...lift.no.map(x=>el('li','',x)));$('tip').textContent=lift.tip;const [s,u]=WHY[lift.why];$('src').textContent='근거: '+s;$('ref').hidden=!u;if(u)$('ref').href=u;
  $('altbox').hidden=!lift.alt;if(lift.alt){card($('alt'),lift.alt,LIFTS[lift.alt].tip,'배우기');$('alt').onclick=()=>{pick(lift.alt);scrollTo(0,0)}}}
 $('flip').onclick=()=>{flip=!flip;const [a,b,t,h]=[-yaw,tilt,ft,hold];show(liftId);yaw=toYaw=a;tilt=toTilt=b;ft=t;setHold(h);$('flip').textContent=flip?'원래 쪽으로 보기':'반대쪽으로 보기'};
-for(const [t,ids] of [['전신 A',BASE.A.map(r=>r[0])],['전신 B',BASE.B.map(r=>r[0]).filter(i=>i!=='chest')],['대신 할 운동',Object.keys(LIFTS).filter(i=>!Object.values(BASE).flat().some(r=>r[0]===i))]]){const g=el('optgroup');g.label=t;for(const id of ids){const o=el('option','',LIFTS[id].n);o.value=id;g.append(o)}$('pick').append(g)}
+for(const [t,ids] of [['전신 A',BASE.A.map(r=>r[0])],['전신 B',BASE.B.map(r=>r[0]).filter(i=>i!=='chest')],['대신 할 운동',Object.keys(LIFTS).filter(i=>!LIFTS[i].old&&!Object.values(BASE).flat().some(r=>r[0]===i))]]){const g=el('optgroup');g.label=t;for(const id of ids){const o=el('option','',LIFTS[id].n);o.value=id;g.append(o)}$('pick').append(g)}
 
 // ---------- 운동 시작
 const cur=()=>st.items[st.at],full=it=>it.log.length>=it.sets,left=()=>st.items.findIndex(it=>!full(it));
