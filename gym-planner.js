@@ -1,9 +1,9 @@
 // gym-plan.js를 검사해 오늘의 헬스 목록을 만든다. 하나라도 어긋나면 기본 A를 보여 준다.
 // 한 줄: [동작, 세트, 횟수(버티기는 초), 무게 kg(null이면 직접 고르기), 휴식 초, 남길 횟수]
 const BASE={
- A:[['jump',3,3,null,60,''],['row',3,8,40,90,'2~3'],['split',2,8,10,90,'2~3'],['chest',2,9,45,90,'2~3'],['press',2,8,180,150,'2~3'],['lycurl',2,10,47.5,75,'1~2'],['twist',2,8,null,60,'']],
- B:[['rdl',3,9,50,120,'2~3'],['chest',3,9,45,90,'2~3'],['row',3,8,40,90,'2~3'],['split',2,8,10,90,'2~3'],['pulldown',3,8,45,90,'2~3'],['bug',2,12,null,45,'']]};
-const SHORT={A:['row','chest','press'],B:['rdl','row','split']},UPPER={A:['row','chest','twist'],B:['chest','row','pulldown','bug']};
+ A:[['jump',3,3,null,60,''],['row',3,8,40,90,'2~3'],['chest',3,9,45,90,'2~3'],['press',2,8,180,150,'2~3'],['lycurl',2,10,47.5,75,'1~2'],['twist',2,8,null,60,'']],
+ B:[['rdl',3,9,50,120,'2~3'],['split',3,8,10,90,'2~3'],['chest',2,9,45,90,'2~3'],['row',2,8,40,90,'2~3'],['pulldown',3,8,45,90,'2~3'],['bug',2,12,null,45,'']]};
+const SHORT={A:['row','chest','press'],B:['rdl','split','row']},UPPER={A:['row','chest','twist'],B:['chest','row','pulldown','bug']};
 const CUT={full:'전체',short:'30분',upper:'상체만'},LIMIT={sets:[1,5],reps:[1,20],kg:[1,400],rest:[30,240]};
 const READY=5,COOL=3;// 준비와 정리(분)
 function gymErrors(P){const e=[],obj=x=>x&&typeof x==='object'&&!Array.isArray(x);if(!obj(P))return['계획이 없어'];
