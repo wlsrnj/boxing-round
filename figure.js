@@ -21,6 +21,7 @@ function draw(cv,yaw,tilt,ft,grid,C=[-60,180,860],fit=[1.75,2.02],box,legs,M=mov
  // 앞이 -y, 오른쪽이 +x, 위가 +z(mm). yaw 0은 상대가 보는 방향
  const prj=(X,Y,Z)=>{X-=C[0];Y-=C[1];Z-=C[2];const r=-X*cy-Y*sy,f=-Y*cy+X*sy;return[w/2+r*S,h/2-(Z*ct-f*st)*S,f*ct+Z*st]};
  if(grid){cx.strokeStyle='#d2d2d7';cx.lineWidth=1;cx.beginPath();for(let g=-900;g<=900;g+=300){let p=prj(C[0]+g,C[1]-900,0),q=prj(C[0]+g,C[1]+900,0);cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);p=prj(C[0]-900,C[1]+g,0);q=prj(C[0]+900,C[1]+g,0);cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1])}cx.stroke()}
+ if(M.air&&grid)paintFloor(cx,prj,M.air,ft%(n/30),S,Math.abs(st));
  const t=ft%(n/30),fx=M.fx,g=legs||!fx?null:guardNow(fx,t),hit=g&&punchAt(g,t),extra=[];
  if(hit){const p=prj(...hit.p),q=prj(...hit.q),near=1+1.1*hit.far*Math.max(0,1-Math.hypot(p[0]-q[0],p[1]-q[1])/(180*S));extra.push({k:'o',r:46*S*near,p,q,z:p[2]-20,a:hit.fade},{k:'O',r:GR*S*near,p,q:p,z:p[2]+GR,a:hit.fade})}
  if(M.rope&&grid){paintSteps(cx,prj,M,t);if(!legs){const e=j=>a[j]*(1-u)+b[j]*u,o=ropeAt(M,t,[e(75),e(76),e(77)],[e(141),e(142),e(143)]).map(p=>prj(...p));for(let i=1;i<o.length;i++)extra.push({k:'c',r:7*S,p:o[i-1],q:o[i],z:Math.max(o[i-1][2],o[i][2])})}}
@@ -35,6 +36,10 @@ function draw(cv,yaw,tilt,ft,grid,C=[-60,180,860],fit=[1.75,2.02],box,legs,M=mov
 const SHADE={s:['#dfe2e7','#ced2d9','#bfc4cc'],m:['#c3c8d0','#b3b9c2','#a3a9b3']};
 function paintBox(cx,prj,{k,box:[c,...ax]}){const z0=prj(...c)[2],add=(...v)=>v.reduce((a,b)=>a.map((x,j)=>x+b[j])),by=(v,n)=>v.map(x=>x*n);cx.lineJoin='round';cx.lineWidth=1;cx.strokeStyle='#f5f5f7';
  ax.forEach((n,i)=>{const o=by(n,prj(...add(c,n))[2]>=z0?1:-1),[u,v]=ax.filter((_,j)=>j!==i);cx.fillStyle=SHADE[k][i];cx.beginPath();for(const [a,b] of [[1,1],[1,-1],[-1,-1],[-1,1]]){const p=prj(...add(c,o,by(u,a),by(v,b)));a+b===2?cx.moveTo(p[0],p[1]):cx.lineTo(p[0],p[1])}cx.closePath();cx.fill();cx.stroke()})}
+
+// 뛰는 동작의 바닥: 높이 뜰수록 작고 옅어지는 그림자, 박차고 내릴 때 번지는 고리. air는 [뜨는 때, 내리는 때]
+function paintFloor(cx,prj,[a,b],t,S,flat){const x=(t-a)/(b-a),up=x>0&&x<1?4*x*(1-x):0,p=prj(0,-20,0),oval=r=>{cx.beginPath();cx.ellipse(p[0],p[1],r*S,Math.max(2,r*S*flat),0,0,7)};
+ cx.fillStyle=`rgba(29,29,31,${.26-.15*up})`;oval(340-130*up);cx.fill();for(const [s,k] of [[a,.7],[b,1]]){const u=(t-s)/.4;if(u>0&&u<1){cx.strokeStyle=`rgba(0,113,227,${.75*k*(1-u)})`;cx.lineWidth=5*(1-u)+1;oval(300+430*k*(1-(1-u)**2));cx.stroke()}}}
 
 let eye=[...C0];
 function middle(e){if(move.focus){const f=move.focus[part];eye=[eye[0]+(f[1]-eye[0])*e,eye[1]+(f[2]-eye[1])*e,z];return}
