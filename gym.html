@@ -65,7 +65,7 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}summar
 <div class="sec"><h3>정리 3분</h3><p class="soft">천천히 걸으면서 숨을 고르고 물을 마셔.</p></div>
 <button class="act" id="start" style="margin-top:26px">운동 시작</button>
 <button class="act quiet" id="lastcopy" style="margin-top:10px" hidden></button>
-<details><summary>언제 무게를 올릴까</summary><ul id="ways"><li>모든 세트에서 정한 횟수를 채우고 2번 넘게 남으면(레그컬과 카프레이즈는 1번 넘게), 다음에는 횟수를 1~2번 늘려.</li><li>모든 세트가 2번씩 늘면 무게를 가장 작은 단위로 올리고 처음 횟수로 돌아가.</li><li>다음 복싱에서 어깨나 다리가 무거웠으면 그대로 둬.</li><li>한 운동에서 한 번에 한 가지만 바꿔. 아프면 그 운동은 멈춰.</li></ul></details>
+<details><summary>언제 무게를 올릴까</summary><ul id="ways"><li>모든 세트에서 정한 횟수를 채우고 2번 넘게 남으면(레그컬은 1번 넘게), 다음에는 횟수를 1~2번 늘려.</li><li>모든 세트가 2번씩(데드리프트는 3번씩) 늘면 무게를 가장 작은 단위로 올리고 처음 횟수로 돌아가.</li><li>다음 복싱에서 어깨나 다리가 무거웠으면 그대로 둬.</li><li>한 운동에서 한 번에 한 가지만 바꿔. 아프면 그 운동은 멈춰.</li></ul></details>
 <details><summary>이렇게 짠 이유</summary><ul class="how" id="basis"></ul></details>
 </div>
 
@@ -110,12 +110,12 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}summar
 <div class="row" style="padding:12px 0 0"><button class="act quiet" id="resume">더 하기</button><button class="act quiet" id="clear">처음부터 다시</button></div>
 </div>
 </main>
-<script src="common.js?22ce8dc1"></script><script src="figure.js?08d8aef8"></script><script src="lifts.js?c25a754e"></script><script src="gym-planner.js?af69f884"></script>
+<script src="common.js?22ce8dc1"></script><script src="figure.js?08d8aef8"></script><script src="lifts.js?a4b3d604"></script><script src="gym-planner.js?48daf858"></script>
 <script>document.write('<script src="gym-plan.js?'+Date.now()+'"><\/script>')</script>
 <script>
 const PLAN_OK=typeof GYM!=='undefined'&&!gymErrors(GYM).length?GYM:null,NOW=planToday();
 let view='day',lift,liftId,flip=false,on=-1;
-const kgText=(L,kg)=>!L.step?'맨몸':kg==null?L.light||'가볍게':`${L.assist?'보조 ':L.one?'한 손 ':''}${kg}kg`;
+const kgText=(L,kg)=>!L.step?L.tool||'맨몸':kg==null?L.light||'가볍게':`${L.assist?'보조 ':L.one?'한 손 ':''}${kg}kg`;
 const repText=(L,n)=>`${L.side?'좌우 ':''}${n}${L.hold?'초':'회'}`;
 const lineText=it=>`${kgText(LIFTS[it.id],it.kg)} · ${it.sets}세트 × ${repText(LIFTS[it.id],it.reps)}\n휴식 ${it.rest}초 · ${LIFTS[it.id].part}`;
 const press=(box,key,val)=>{for(const b of $(box).children)b.setAttribute('aria-pressed',b.dataset[key]==val)};
@@ -144,7 +144,7 @@ function day(){press('bases','b',st.base);press('cuts','c',st.cut);const n=gymMi
  $('items').replaceChildren(...st.items.map(it=>{const b=el('button','it');card(b,it.id,lineText(it),it.log.length?`${it.log.length}/${it.sets}`:'배우기');b.onclick=()=>{pick(it.id);go('learn')};return b}));
  $('start').textContent=started()?'이어서 하기':'운동 시작';$('lastcopy').hidden=!old;if(old)$('lastcopy').textContent=lastName()}
 const lastName=()=>`${+old.day.slice(5,7)}월 ${+old.day.slice(8)}일 결과 복사`;
-$('basis').append(...[['두 번으로 나눈 이유','한 주 총량이 같으면 전신과 부위별은 효과가 비슷했어. 요일이 매주 달라서, 한 번만 해도 온몸이 되는 전신을 골랐어.','https://doi.org/10.1519/jsc.0000000000004774'],['세 세트, 두세 번 남기기','힘을 기르는 데는 운동마다 2~3세트가 좋았고, 끝까지 쥐어짜도 뚜렷이 더 낫지는 않았어.','https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/'],['쉬는 시간','60초보다 길게 쉬면 근육량에 조금 유리할 수 있고, 90초를 넘으면 차이가 뚜렷하지 않았어.','https://www.frontiersin.org/articles/10.3389/fspor.2024.1429789/full'],['바쁜 날에는 세트만 줄이기','무게를 지키면 적은 세트로도 힘이 오래 유지됐어. 운동선수를 본 자료는 부족해.','https://doi.org/10.1519/jsc.0000000000003964'],['처음 세트 수','근육량에는 부위마다 한 주 10세트쯤이 더 유리했지만, 복싱을 같이 하니까 적게 시작해서 늘려. 시작 세트 수와 A, B의 조합은 내 제안이야.','https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/']].map(([h,x,u])=>{const li=el('li'),a=el('a','','자료');a.href=u;a.target='_blank';a.rel='noopener';li.append(el('b','',h+'. '),x+' ',a);return li}));
+$('basis').append(...[['두 번으로 나눈 이유','한 주 총량이 같으면 전신과 부위별은 효과가 비슷했어. 요일이 매주 달라서, 한 번만 해도 온몸이 되는 전신을 골랐어.','https://doi.org/10.1519/jsc.0000000000004774'],['두세 세트, 두세 번 남기기','힘을 기르는 데는 운동마다 2~3세트가 좋았고, 끝까지 쥐어짜도 뚜렷이 더 낫지는 않았어.','https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/'],['쉬는 시간','60초보다 길게 쉬면 근육량에 조금 유리할 수 있고, 90초를 넘으면 차이가 뚜렷하지 않았어.','https://www.frontiersin.org/articles/10.3389/fspor.2024.1429789/full'],['바쁜 날에는 세트만 줄이기','무게를 지키면 적은 세트로도 힘이 오래 유지됐어. 운동선수를 본 자료는 부족해.','https://doi.org/10.1519/jsc.0000000000003964'],['처음 세트 수','근육량에는 부위마다 한 주 10세트쯤이 더 유리했지만, 복싱을 같이 하니까 적게 시작해서 늘려. 시작 세트 수와 A, B의 조합은 내 제안이야.','https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/']].map(([h,x,u])=>{const li=el('li'),a=el('a','','자료');a.href=u;a.target='_blank';a.rel='noopener';li.append(el('b','',h+'. '),x+' ',a);return li}));
 
 // ---------- 동작 배우기
 function setHold(v){hold=v;$('hold').textContent=v?'재생':'멈춤'}
@@ -156,9 +156,9 @@ function show(id){liftId=id;lift=LIFTS[id];move=lifting(id,flip);on=-1;ft=0;setH
 function pick(id){flip=false;show(id);$('pick').value=id;$('t').textContent=lift.n;$('why').textContent=lift.w;$('fliprow').hidden=!lift.side;$('flip').textContent='반대쪽으로 보기';
  $('beats').replaceChildren(...lift.b.map((b,j)=>{const li=el('li'),x=el('button'),dl=el('dl'),h=el('h4');h.append(el('span','',j+1),b[2]);['발','손','몸'].forEach((n,m)=>dl.append(el('dt','',n),el('dd','',b[3+m])));x.append(h,dl);x.onclick=()=>{toBeat(j);$('figbox').scrollIntoView({block:'start',behavior:'smooth'})};li.append(x);return li}));
  $('no').replaceChildren(...lift.no.map(x=>el('li','',x)));$('tip').textContent=lift.tip;const [s,u]=WHY[lift.why];$('src').textContent='근거: '+s;$('ref').hidden=!u;if(u)$('ref').href=u;
- $('altbox').hidden=!lift.alt;if(lift.alt){$('altname').textContent=lift.step?'기구가 차 있으면':'대신 할 운동';card($('alt'),lift.alt,LIFTS[lift.alt].tip,'배우기');$('alt').onclick=()=>{pick(lift.alt);scrollTo(0,0)}}}
+ $('altbox').hidden=!lift.alt;if(lift.alt){$('altname').textContent=lift.more?'밴드가 없으면':lift.step?'기구가 차 있으면':'대신 할 운동';card($('alt'),lift.alt,LIFTS[lift.alt].tip,'배우기');$('alt').onclick=()=>{pick(lift.alt);scrollTo(0,0)}}}
 $('flip').onclick=()=>{flip=!flip;const [a,b,t,h]=[-yaw,tilt,ft,hold];show(liftId);yaw=toYaw=a;tilt=toTilt=b;ft=t;setHold(h);$('flip').textContent=flip?'원래 쪽으로 보기':'반대쪽으로 보기'};
-for(const [t,ids] of [['전신 A',BASE.A.map(r=>r[0])],['전신 B',BASE.B.map(r=>r[0]).filter(i=>i!=='chest')],['대신 할 운동',Object.keys(LIFTS).filter(i=>!LIFTS[i].old&&!Object.values(BASE).flat().some(r=>r[0]===i))]]){const g=el('optgroup');g.label=t;for(const id of ids){const o=el('option','',LIFTS[id].n);o.value=id;g.append(o)}$('pick').append(g)}
+for(const [t,ids] of [['전신 A',BASE.A.map(r=>r[0])],['전신 B',BASE.B.map(r=>r[0]).filter(i=>!BASE.A.some(r=>r[0]===i))],['대신 하거나 더 할 운동',Object.keys(LIFTS).filter(i=>!LIFTS[i].old&&!Object.values(BASE).flat().some(r=>r[0]===i))]]){const g=el('optgroup');g.label=t;for(const id of ids){const o=el('option','',LIFTS[id].n);o.value=id;g.append(o)}$('pick').append(g)}
 
 // ---------- 운동 시작
 const cur=()=>st.items[st.at],full=it=>it.log.length>=it.sets,left=()=>st.items.findIndex(it=>!full(it));
@@ -167,7 +167,7 @@ function work(){const it=cur(),L=LIFTS[it.id],k=it.log.length,resting=st.end>0,o
  $('w-at').textContent=`${st.at+1}/${st.items.length} · ${L.part}`;$('w-name').textContent=L.n;$('w-set').textContent=full(it)?`${it.sets}세트 모두 끝`:`${it.sets}세트 중 ${k+1}세트`+(it.left?` · ${it.left}번 남기고 멈추기`:'');
  $('w-tip').textContent=k===0&&L.assist?`먼저 도와주는 무게를 더 크게 해서 가볍게 8번. ${L.tip}`:k===0&&L.warm?`먼저 가볍게 준비세트 ${L.warm===2?'두 번: 절반 무게로 8번, 조금 더 올려서 4번.':'한 번: 절반 무게로 8번.'} ${L.tip}`:L.tip;
  $('set').hidden=resting||full(it);$('rest').hidden=!(resting||over);$('clock').hidden=over;$('w-stage').hidden=resting||over;$('a-kg').hidden=!L.step;$('k-kg').textContent=L.assist?'도움':L.one?'한 손':'무게';$('kg').textContent=it.now.kg==null?(L.light||'가볍게'):it.now.kg+'kg';$('k-reps').textContent=L.hold?'시간':'횟수';$('reps').textContent=repText(L,it.now.reps);$('kg').style.fontSize=it.now.kg==null?'18px':'';
- $('busy').textContent=it.id!==it.from?'원래 운동으로':L.step?'기구가 차 있어':'다른 운동으로';$('busy').hidden=!LIFTS[it.from].alt||k>0;
+ $('busy').textContent=it.id!==it.from?L.more||'원래 운동으로':L.step?'기구가 차 있어':'다른 운동으로';$('busy').hidden=!LIFTS[it.from].alt||k>0;
  if(resting||over){const last=full(it),j=last?nextAt():st.at,nx=st.items[j];$('r-say').textContent=last?`${L.n} 끝`:`${k}세트 끝`;$('r-next').textContent=j<0?'오늘 운동이 모두 끝났어.':last?`다음은 ${LIFTS[nx.id].n}`:`다음은 ${k+1}세트, ${kgText(L,it.now.kg)} ${repText(L,it.now.reps)}`;$('skip').textContent=j<0?'결과 보기':last?'다음 운동':'다음 세트';$('more').hidden=j<0||over;
   $('rir').hidden=!(last&&it.left);press('rirs','r',it.rir)}
  $('todo').replaceChildren(...st.items.map((x,j)=>{const li=el('li'),b=el('button',j===st.at?'on':'');b.append(LIFTS[x.id].s||LIFTS[x.id].n,el('span','',full(x)?'끝':`${x.log.length}/${x.sets}세트`));b.onclick=()=>{if(j===st.at&&st.end>0)return;st.at=j;st.end=0;save();work();scrollTo(0,0)};li.append(b);return li}));
@@ -183,12 +183,12 @@ $('done').onclick=()=>{const it=cur();it.log.push([it.now.kg,it.now.reps]);st.la
 $('skip').onclick=()=>{const it=cur();st.end=0;if(full(it)){const j=nextAt();if(j<0){save();return go('end')}st.at=j}save();work();scrollTo(0,0)};
 $('more').onclick=()=>{st.end=Math.max(Date.now(),st.end)+30000;save();tick()};
 $('undo').onclick=()=>{const it=cur(),l=it.log.pop();[it.now.kg,it.now.reps]=l;it.rir=null;st.end=0;save();work()};
-$('busy').onclick=()=>{const it=cur(),back=it.id!==it.from,o=gymDay(PLAN_OK,st.base,'full').find(x=>x.id===it.from)||it,id=back?it.from:LIFTS[it.from].alt;it.id=id;it.kg=back?o.kg:null;it.reps=back?o.reps:LIFTS[id].r||o.reps;it.now={kg:it.kg,reps:it.reps};save();work()};
+$('busy').onclick=()=>{const it=cur(),next=it.id===it.from||LIFTS[it.id].more?LIFTS[it.id].alt:0,back=!next,o=gymDay(PLAN_OK,st.base,'full').find(x=>x.id===it.from)||it,id=next||it.from;it.id=id;it.kg=back?o.kg:null;it.reps=back?o.reps:LIFTS[id].r||o.reps;it.now={kg:it.kg,reps:it.reps};save();work()};
 $('how').onclick=()=>{pick(cur().id);go('learn')};
 for(const [v,t] of [[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4 이상']]){const b=el('button','',t);b.dataset.r=v;b.onclick=()=>{cur().rir=v;save();press('rirs','r',v)};$('rirs').append(b)}
 
 // ---------- 결과
-function result(st){const w=(L,kg)=>!L.step?'맨몸':kg==null?({'맨몸부터':'맨몸','빈 봉부터':'빈 봉'}[L.light]||'무게 안 적음'):kgText(L,kg),o=[`헬스 결과 ${st.day} 전신 ${st.base}${st.cut==='full'?'':' '+CUT[st.cut]}`];let i=0;
+function result(st){const w=(L,kg)=>!L.step?L.tool||'맨몸':kg==null?({'맨몸부터':'맨몸','빈 봉부터':'빈 봉'}[L.light]||'무게 안 적음'):kgText(L,kg),o=[`헬스 결과 ${st.day} 전신 ${st.base}${st.cut==='full'?'':' '+CUT[st.cut]}`];let i=0;
  for(const it of st.items){const L=LIFTS[it.id];if(!it.log.length)continue;const same=it.log.every(x=>x[0]===it.log[0][0]),n=x=>x+(L.hold?'초':'회');
   o.push(`${++i}. ${L.n}${it.id!==it.from?`(${LIFTS[it.from].n} 대신)`:''}: ${same?`${w(L,it.log[0][0])} × ${it.log.map(x=>x[1]).join(', ')}${L.hold?'초':'회'}`:it.log.map(x=>`${w(L,x[0])} × ${n(x[1])}`).join(', ')}${L.side?' (좌우 각각)':''}${it.rir!=null?`, 마지막에 ${it.rir===4?'4번 이상':it.rir+'번'} 남음`:''}`)}
  const no=st.items.filter(it=>!it.log.length).map(it=>LIFTS[it.from].n);if(no.length)o.push('안 한 운동: '+no.join(', '));if(!i)return'아직 끝낸 세트가 없어.';return o.join('\n')}
