@@ -17,7 +17,7 @@ function setAngle(k){quad=k==='quad';$('key').style.visibility=quad?'hidden':'';
 const pel=(M,t)=>{const n=M.frames.length,f=M.frames[Math.floor(t*30)%n];return [(f[18]+f[21])/2,(f[19]+f[22])/2,(f[20]+f[23])/2]};
 function draw(cv,yaw,tilt,ft,grid,C=[-60,180,860],fit=[1.75,2.02],box,legs,M=move){const cx=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,[bx,by,w,h]=box||[0,0,W,H],d=Math.min(3,devicePixelRatio||1);if(!w)return;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
  cx.setTransform(d,0,0,d,bx*d,by*d);cx.clearRect(0,0,w,h);cx.save();cx.beginPath();cx.rect(0,0,w,h);cx.clip();
- const F=M.frames,n=F.length,x=(ft*30)%n,a=F[Math.floor(x)],b=F[(Math.floor(x)+1)%n],u=x%1,S=Math.min(w/fit[0],h/fit[1])/1000,cy=Math.cos(yaw),sy=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt);
+ const F=M.frames,n=F.length,x=(ft*30)%n,a=F[Math.floor(x)],b=F[M.cut?Math.min(Math.floor(x)+1,n-1):(Math.floor(x)+1)%n],u=x%1,S=Math.min(w/fit[0],h/fit[1])/1000,cy=Math.cos(yaw),sy=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt);
  // 앞이 -y, 오른쪽이 +x, 위가 +z(mm). yaw 0은 상대가 보는 방향
  const prj=(X,Y,Z)=>{X-=C[0];Y-=C[1];Z-=C[2];const r=-X*cy-Y*sy,f=-Y*cy+X*sy;return[w/2+r*S,h/2-(Z*ct-f*st)*S,f*ct+Z*st]};
  if(grid){cx.strokeStyle='#d2d2d7';cx.lineWidth=1;cx.beginPath();for(let g=-900;g<=900;g+=300){let p=prj(C[0]+g,C[1]-900,0),q=prj(C[0]+g,C[1]+900,0);cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);p=prj(C[0]-900,C[1]+g,0);q=prj(C[0]+900,C[1]+g,0);cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1])}cx.stroke()}
@@ -37,7 +37,7 @@ function paintBox(cx,prj,{k,box:[c,...ax]}){const z0=prj(...c)[2],add=(...v)=>v.
  ax.forEach((n,i)=>{const o=by(n,prj(...add(c,n))[2]>=z0?1:-1),[u,v]=ax.filter((_,j)=>j!==i);cx.fillStyle=SHADE[k][i];cx.beginPath();for(const [a,b] of [[1,1],[1,-1],[-1,-1],[-1,1]]){const p=prj(...add(c,o,by(u,a),by(v,b)));a+b===2?cx.moveTo(p[0],p[1]):cx.lineTo(p[0],p[1])}cx.closePath();cx.fill();cx.stroke()})}
 
 let eye=[...C0];
-function middle(e){if(move.focus){const f=move.focus[part];eye=[eye[0]+(f[1]-eye[0])*e,eye[1]+(f[2]-eye[1])*e,z];return}
+function middle(e){if(move.focus){const f=move.focus[part];eye=[eye[0]+(f[1]-eye[0])*e,eye[1]+((move.cut&&part!=='body'?pel(move,ft)[1]-60:f[2])-eye[1])*e,z];return}
  const p=pel(move,ft),far=Math.max(0,Math.min(1,(zoom-1)/.4)),y0=bag?70:C0[1];const want=[C0[0]+(p[0]-C0[0])*far,y0+((legs?p[1]+60:p[1]-120)-y0)*far];eye=[eye[0]+(want[0]-eye[0])*e,eye[1]+(want[1]-eye[1])*e,move.rope&&zoom<1.3&&!legs?z+165:z]}
 const QUAD=[['front','앞'],['left','왼쪽'],['back','뒤'],['top','위']];
 function view3d(){const w=cv.clientWidth,h=cv.clientHeight,wide=bag?2.05:1.8,f=(move.fit||[move.rope?1.7:wide,move.rope?2.4:2.02]).map(v=>v/zoom);if(!quad)return draw(cv,yaw,tilt,ft,true,eye,f,0,legs);
