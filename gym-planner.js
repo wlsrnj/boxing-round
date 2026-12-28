@@ -6,7 +6,7 @@ const BASE={
 // 대체 운동과 더 할 운동의 시작값. est는 비슷한 동작에서 추정한 값이라 화면에 ‘추정’이라고 적는다. 세트는 원래 운동을 따르고, A나 B에 있는 운동은 그 줄을 쓴다
 const ALT={
  boxjump:{reps:3,kg:null,rest:60,left:'',est:1},cable:{reps:8,kg:40,rest:90,left:'2~3',est:1},dbpress:{reps:12,kg:16,rest:90,left:'2~3'},smith:{reps:8,kg:60,rest:150,left:'2~3'},
- backext:{reps:12,kg:10,rest:90,left:'2~3',est:1},pullup:{reps:8,kg:25,rest:90,left:'2~3',est:1},stepup:{reps:8,kg:2,rest:90,left:'2~3',est:1},
+ backext:{reps:12,kg:null,rest:90,left:'2~3'},pullup:{reps:8,kg:25,rest:90,left:'2~3',est:1},stepup:{reps:8,kg:2,rest:90,left:'2~3',est:1},
  band:{reps:8,kg:null,rest:60,left:'',est:1},turn:{reps:8,kg:5,rest:60,left:'',est:1},ball:{reps:8,kg:null,rest:60,left:''},carry:{reps:20,kg:16,rest:45,left:'',est:1},
  plank:{reps:30,kg:null,rest:45,left:''},calf:{reps:12,kg:null,rest:60,left:'1~2'},calf1:{reps:15,kg:null,rest:45,left:''}};
 const SHORT={A:['row','chest','press'],B:['rdl','split','row']},UPPER={A:['row','chest','twist'],B:['chest','row','pulldown','bug']};
