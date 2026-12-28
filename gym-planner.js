@@ -1,7 +1,7 @@
 // gym-plan.js를 검사해 오늘의 헬스 목록을 만든다. 하나라도 어긋나면 기본 A를 보여 준다.
 // 한 줄: [동작, 세트, 횟수(버티기는 초), 무게 kg(null이면 직접 고르기), 휴식 초, 남길 횟수]
 const BASE={
- A:[['jump',4,3,null,60,''],['row',3,8,40,90,'2~3'],['chest',3,8,50,90,'2~3'],['press',2,10,180,150,'2~3'],['lycurl',2,10,52.5,75,'1~2'],['twist',2,8,15,60,'']],
+ A:[['jump',4,3,null,60,''],['row',3,8,40,90,'2~3'],['chest',3,8,50,90,'2~3'],['press',2,10,180,150,'2~3'],['lycurl',2,12,47.5,75,'1~2'],['twist',2,8,15,60,'']],
  B:[['rdl',3,9,50,120,'3'],['split',3,8,10,90,'2~3'],['chest',2,9,50,90,'2~3'],['row',2,8,40,90,'2~3'],['pulldown',3,8,45,90,'2~3'],['bug',2,12,null,45,'']]};
 // 대체 운동과 더 할 운동의 시작값. est는 비슷한 동작에서 추정한 값이라 화면에 ‘추정’이라고 적는다. 세트는 원래 운동을 따르고, A나 B에 있는 운동은 그 줄을 쓴다
 const ALT={
@@ -9,11 +9,11 @@ const ALT={
  backext:{reps:12,kg:null,rest:90,left:'2~3'},pullup:{reps:8,kg:25,rest:90,left:'2~3',est:1},stepup:{reps:8,kg:2,rest:90,left:'2~3',est:1},
  band:{reps:8,kg:null,rest:60,left:'',est:1},turn:{reps:8,kg:5,rest:60,left:'',est:1},ball:{reps:8,kg:null,rest:60,left:''},carry:{reps:20,kg:16,rest:45,left:'',est:1},
  plank:{reps:30,kg:null,rest:45,left:''},calf:{reps:12,kg:null,rest:60,left:'1~2'},calf1:{reps:15,kg:null,rest:45,left:''}};
-// 운동마다 다른 기준. lo~hi는 횟수 범위, add는 한 번에 올리는 무게, up은 무게를 올릴 때 마지막 세트에 남아야 하는 횟수(기본 2), more는 횟수를 늘릴 때 남아야 하는 횟수(기본 3)
+// 운동마다 다른 기준. lo~hi는 횟수 범위, add는 한 번에 올리는 무게, up은 무게를 올릴 때 마지막 세트에 남아야 하는 횟수(기본 2), more는 횟수를 늘릴 때 남아야 하는 횟수(기본 3), back은 무게를 내린 뒤의 횟수(기본 lo). 칸 사이가 넓은 기구는 범위도 넓다
 // now:1은 그날 계획한 무게를 넘기지 않는다는 뜻. 범위를 다 채우면 다음 무게로 넘어간다
 // say는 남은 횟수로 셈하지 않는 운동의 기준: [늘리기, 지금 한계, 줄이기]. cap은 그 운동의 무게(없으면 세트 수) 한계
 const RULE={
- row:{lo:8,hi:10,add:2.5,now:1},chest:{lo:8,hi:10,add:2.5},press:{lo:8,hi:10,add:10},lycurl:{lo:10,hi:12,add:2.5,up:1,more:2,now:1},pulldown:{lo:8,hi:12,add:2.5,now:1},
+ row:{lo:8,hi:10,add:2.5,now:1},chest:{lo:8,hi:10,add:2.5},press:{lo:8,hi:10,add:10},lycurl:{lo:8,hi:15,add:7.5,back:12,up:1,more:2,now:1},pulldown:{lo:8,hi:12,add:2.5,now:1},
  rdl:{lo:8,hi:12,add:5,up:3,now:1},split:{lo:8,hi:10,add:2},
  smith:{lo:8,hi:10,add:5},dbpress:{lo:8,hi:12,add:2,up:3,now:1},cable:{lo:8,hi:12,add:2.5},pullup:{lo:8,hi:12,add:-5},stepup:{lo:8,hi:10,add:2},
  backext:{lo:12,hi:15,add:5,now:1},calf:{lo:12,hi:15,add:5,up:1,more:2},
@@ -62,7 +62,7 @@ function nextOf(it){const L=LIFTS[it.id],R=RULE[it.id],free=L.light==='맨몸부
  if(it.rir==null)return{say:it.log.length<it.sets?'세트를 다 하면 셈해 줄게. 다음에도 같은 무게로 해.':'마지막에 남은 횟수를 고르면 다음 무게를 알려 줄게.'};
  const kg=kgs.at(-1),mine=log.filter((x,k)=>kgs[k]===kg).map(x=>x[1]),n=mine.length,low=Math.min(...mine),r=it.rir,spare=mine.at(-1)+r-low,up=R.up??2,more=R.more??3;// spare: 가장 적게 한 세트보다 몇 번 더 할 수 있었나
  const out=(k,reps,why)=>({kg:free&&k<=0?null:Math.round(k*4)/4,reps:Math.min(R.hi,Math.max(R.lo,reps)),why});
- if(low<R.lo||low===R.lo&&!spare)return free&&!kg?out(0,R.lo,'횟수부터 채워'):out(L.assist?kg-R.add:Math.max(kg-R.add,free?0:L.step),R.lo,low<R.lo?'범위의 첫 횟수를 못 채워서 한 단계 내려':'하나도 안 남아서 한 단계 내려');
+ if(low<R.lo||!spare&&(low===R.lo||n<it.sets))return free&&!kg?out(0,R.lo,'횟수부터 채워'):out(L.assist?kg-R.add:Math.max(kg-R.add,free?0:L.step),R.back??R.lo,low<R.lo?'범위의 첫 횟수를 못 채워서 한 단계 내려':'하나도 안 남아서 한 단계 내려');
  if(!spare)return out(kg,low-2,'하나도 안 남아서 횟수를 줄여');
  if(low>=R.hi&&low+spare-R.hi>=up&&n>=Math.min(2,it.sets))return out(L.assist?Math.max(5,kg+R.add):kg+R.add,R.lo,'범위를 다 채워서 한 단계 올려');
  if(n<it.sets)return out(kg,mine.at(-1)+r-more,'이 무게로 모든 세트를 먼저 채워');
@@ -74,4 +74,4 @@ function ruleText(id,kg){const L=LIFTS[id],R=RULE[id],n=x=>x+(L.hold?'초':'회'
  const by=Math.abs(R.add)+'kg',one=L.one?'한 손에 ':'',[c]=capOf(id,kg);
  return[range,['횟수 늘리기',`마지막에 ${R.more??3}번 이상 남으면 다음에 한 번 늘려.`],['무게 올리기',`${n(R.hi)}를 다 채우고도 ${R.up??2}번 이상 남으면 다음에 ${L.assist?`보조를 ${by} 줄여`:`${one}${by} 올려`} ${n(R.lo)}부터 해.`],
   ['지금 한계',c==null?`무게 한계는 없어. 첫 세트에서 4번 넘게 남으면 그날 바로 ${L.assist?'보조를 줄여도':'올려도'} 돼.`:`오늘은 ${c?one+c+'kg':'맨몸'}까지. 가볍게 느껴져도 횟수부터 채워.`],
-  ['무게 내리기',`${n(R.lo)}를 못 채우거나 ${n(R.lo)}에서 하나도 안 남으면 ${L.assist?`보조를 ${by} 늘려.`:`${one}${by} 내려.`}`]]}
+  ['무게 내리기',`${n(R.lo)}를 못 채우거나 ${n(R.lo)}에서 하나도 안 남으면 ${L.assist?`보조를 ${by} 늘려.`:`${one}${by} 내려${R.back?` ${n(R.back)}부터 해`:''}.`}`]]}
