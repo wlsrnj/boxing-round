@@ -204,8 +204,8 @@ const NOW=planToday(),KEY='box-today',LAST='box-last',PARTS3=DAY.filter(p=>p.r),
 const blank=()=>({plan:TODAY?.date||null,day:TODAY&&TODAY.date!==NOW?null:NOW,did:{},mitt:null,mittwhen:'',spar:null,sparlevel:[],good:'',bad:'',level:[],form:null,broke:[],note:'',body:'',last:0});
 const filled=s=>Object.keys(s.did).length||s.mitt!=null||s.spar!=null||s.level.length||s.form!=null||s.note.trim()||s.body.trim();
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const korea=t=>new Date(t+9*36e5).toISOString().slice(0,10),isDay=d=>d===null||/^\d{4}-\d\d-\d\d$/.test(d);
-const count=n=>Number.isInteger(n)&&n>=0&&n<100,sane=s=>{try{return s.did&&[...Object.values(s.did),...s.level,...s.sparlevel,s.spar??0,s.mitt??0].every(count)&&s.broke.every(x=>x.length===2)&&[null,true,false].includes(s.form)&&isDay(s.day)&&[s.note,s.body,s.good,s.bad,s.mittwhen].every(x=>typeof x==='string')&&!!korea(s.last)}catch{return false}};
+const korea=t=>new Date(t+9*36e5).toISOString().slice(0,10),isDay=d=>d===null||/^\d{4}-\d\d-\d\d$/.test(d)&&!isNaN(Date.parse(d));
+const count=n=>Number.isInteger(n)&&n>=0&&n<100,sane=s=>{try{return s.did&&[...Object.values(s.did),s.spar??0,s.mitt??0].every(count)&&[s.level,s.sparlevel].every(a=>a.length<3&&a.every(v=>count(v)&&v>0&&v<11))&&s.broke.every(x=>x.length===2)&&[null,true,false].includes(s.form)&&isDay(s.day)&&[s.note,s.body,s.good,s.bad,s.mittwhen].every(x=>typeof x==='string')&&!!korea(s.last)}catch{return false}};
 let S=read(KEY);if(S)S={...blank(),...S};if(!sane(S))S=null;// 미트나 스파링 칸이 없던 때의 기록도 읽는다
 // 다른 날의 기록이 오늘 칸에 남아 있지 않게 한다. 밤 12시를 넘겨 적던 것은 6시간까지 이어 간다
 if(S&&(S.plan!==(TODAY?.date||null)||(S.day||korea(S.last))!==NOW&&Date.now()-S.last>6*36e5)){if(filled(S)&&S.text)keep(LAST,{day:S.day,text:S.text});S=null}
@@ -237,7 +237,7 @@ function log(){const seq=(a,n)=>Array.from({length:n},(_,i)=>i+a);
  const ok=filled(S);$('out').value=ok?logText():'위에서 고르시면 여기에 글이 나옵니다.';const y=scrollY;$('out').style.height='auto';$('out').style.height=$('out').scrollHeight+2+'px';if(scrollY!==y)scrollTo(0,y);$('copy').disabled=!ok;$('l-clear').hidden=!ok;
  let old=read(LAST);if(typeof old?.text!=='string'||!isDay(old.day))old=null;$('lastcopy').hidden=!old;if(old)$('lastcopy').textContent=lastName(old)}
 const lastName=o=>o.day?`${shortDay(o.day)} 기록 복사`:'지난 기록 복사';
-const trim=()=>{S.broke=S.broke.filter(([k,v])=>v<=(k in S?S[k]??0:S.did[k]??PARTS3.find(p=>p.k===k)?.r.length??0))};
+const trim=()=>{S.broke=S.broke.filter(([k,v])=>count(v)&&v>0&&v<=(k in S?S[k]??0:S.did[k]??PARTS3.find(p=>p.k===k)?.r.length??0))};trim();
 $('l-all').onclick=()=>{for(const p of PARTS3)S.did[p.k]=p.r.length;trim();touch()};
 for(const k of TEXTS)$('l-'+k).oninput=()=>{S[k]=$('l-'+k).value;touch()};
 async function copy(text,b,name){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{const t=$('out'),was=t.value;t.value=text;t.focus();t.setSelectionRange(0,text.length);try{ok=document.execCommand('copy')}catch{}if(ok)t.value=was}b.textContent=ok?'복사했습니다':'복사가 안 됐습니다. 글을 길게 눌러 주세요';setTimeout(()=>b.textContent=name,2500)}
