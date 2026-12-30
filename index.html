@@ -103,7 +103,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <button class="act quiet" id="lastcopy" style="margin-top:14px" hidden></button>
 <h3>언제 하셨나요?</h3><div class="ch" id="l-day"></div>
 <h3>몇 라운드 하셨나요?</h3><button class="act quiet" id="l-all">계획한 라운드 모두 완료</button><div id="l-rounds"></div>
-<h3>스파링 라운드 <small>하신 날만</small></h3><div class="ch" id="l-spar"></div>
+<h3>미트와 스파링 <small>하신 날만</small></h3><div id="l-extra"></div>
+<div id="l-mittbox" hidden><h3><label for="l-mittwhen">미트 친 때</label></h3><textarea id="l-mittwhen" rows="1" placeholder="예: 샌드백 몇 라운드 뒤"></textarea></div>
 <div id="l-sparbox" hidden><h3>스파링 강도 <small>전체 강도와 따로 적습니다</small></h3><div class="ch" id="l-sparlevel"></div>
 <h3><label for="l-good">스파링에서 잘된 것</label></h3><textarea id="l-good" placeholder="적을 것이 있을 때만"></textarea>
 <h3><label for="l-bad">스파링에서 막힌 것</label></h3><textarea id="l-bad" placeholder="적을 것이 있을 때만"></textarea></div>
@@ -200,42 +201,43 @@ let lock=null;const awake=async()=>{const want=()=>view==='sheet'&&!document.hid
 
 // ---------- 기록: 이 폰에만 저장하고 밖으로 보내지 않는다. 고르지 않은 것은 글에 넣지 않는다
 const NOW=planToday(),KEY='box-today',LAST='box-last',PARTS3=DAY.filter(p=>p.r),fullDay=s=>`${s.slice(0,4)}년 ${+s.slice(5,7)}월 ${+s.slice(8)}일`,shortDay=s=>`${+s.slice(5,7)}월 ${+s.slice(8)}일`;
-const blank=()=>({plan:TODAY?.date||null,day:TODAY&&TODAY.date!==NOW?null:NOW,did:{},spar:null,sparlevel:[],good:'',bad:'',level:[],form:null,broke:[],note:'',body:'',last:0});
-const filled=s=>Object.keys(s.did).length||s.spar!=null||s.level.length||s.form!=null||s.note.trim()||s.body.trim();
+const blank=()=>({plan:TODAY?.date||null,day:TODAY&&TODAY.date!==NOW?null:NOW,did:{},mitt:null,mittwhen:'',spar:null,sparlevel:[],good:'',bad:'',level:[],form:null,broke:[],note:'',body:'',last:0});
+const filled=s=>Object.keys(s.did).length||s.mitt!=null||s.spar!=null||s.level.length||s.form!=null||s.note.trim()||s.body.trim();
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const korea=t=>new Date(t+9*36e5).toISOString().slice(0,10),isDay=d=>d===null||/^\d{4}-\d\d-\d\d$/.test(d);
-const sane=s=>{try{return s.did&&Object.values(s.did).every(Number.isInteger)&&[...s.level,...s.sparlevel,s.spar??0].every(Number.isInteger)&&s.broke.every(x=>x.length===2)&&[null,true,false].includes(s.form)&&isDay(s.day)&&[s.note,s.body,s.good,s.bad].every(x=>typeof x==='string')&&!!korea(s.last)}catch{return false}};
-let S=read(KEY);if(S)S={...blank(),...S};if(!sane(S))S=null;// 스파링 칸이 없던 때의 기록도 읽는다
+const korea=t=>new Date(t+9*36e5).toISOString().slice(0,10),isDay=d=>d===null||/^\d{4}-\d\d-\d\d$/.test(d)&&!isNaN(Date.parse(d));
+const count=n=>Number.isInteger(n)&&n>=0&&n<100,sane=s=>{try{return s.did.constructor===Object&&[...Object.values(s.did),s.spar??0,s.mitt??0].every(count)&&[s.level,s.sparlevel].every(a=>a.length<3&&a.every(v=>count(v)&&v>0&&v<11))&&s.broke.every(x=>Array.isArray(x)&&x.length===2)&&[null,true,false].includes(s.form)&&isDay(s.day)&&[s.note,s.body,s.good,s.bad,s.mittwhen].every(x=>typeof x==='string')&&!!korea(s.last)}catch{return false}};
+let S=read(KEY);if(S)S={...blank(),...S};if(!sane(S))S=null;// 미트나 스파링 칸이 없던 때의 기록도 읽는다
 // 다른 날의 기록이 오늘 칸에 남아 있지 않게 한다. 밤 12시를 넘겨 적던 것은 6시간까지 이어 간다
 if(S&&(S.plan!==(TODAY?.date||null)||(S.day||korea(S.last))!==NOW&&Date.now()-S.last>6*36e5)){if(filled(S)&&S.text)keep(LAST,{day:S.day,text:S.text});S=null}
 S??=blank();
-const levelText=a=>`10점 중 ${a.join('에서 ')}${a[1]?' 사이':''}`,sparring=()=>S.spar?[{k:'spar',n:'스파링'}]:[];
+const levelText=a=>`10점 중 ${a.join('에서 ')}${a[1]?' 사이':''}`,EXTRA=[{k:'mitt',n:'미트'},{k:'spar',n:'스파링'}],extra=()=>EXTRA.filter(p=>S[p.k]);
 function logText(){const o=[`복싱 결과 ${S.day?fullDay(S.day):'날짜 안 고름'}`],no=[],texts=L=>{for(const [k,n] of L){const t=S[k].trim().replace(/\s*\n\s*/g,' ');if(t)o.push(`${n}: ${t}`);else no.push(n)}};
  if(TODAY&&TODAY.date!==S.day)o.push(`화면에 있던 계획: ${fullDay(TODAY.date)}`);if(!TODAY)o.push('화면에 그날 계획은 없었음');
  for(const p of PARTS3){const n=S.did[p.k];if(n==null)no.push(p.n+' 라운드 수');else o.push(`${p.n}: ${TODAY&&TODAY.date===S.day?`계획 ${p.r.length}라운드, `:''}실제 ${n}라운드`)}
- // 스파링은 계획에 없는 항목이라 실제 라운드만 적는다. 비우면 했는지 안 했는지 정하지 않는다
+ // 미트와 스파링은 계획에 없는 항목이라 실제 라운드만 적는다. 비우면 했는지 안 했는지 정하지 않는다
+ if(S.mitt==null)no.push('미트');else{o.push(`미트: 실제 ${S.mitt}라운드`);if(S.mitt)texts([['mittwhen','미트 친 때']])}
  if(S.spar==null)no.push('스파링');else{o.push(`스파링: 실제 ${S.spar}라운드`);if(S.spar){if(S.sparlevel.length)o.push('스파링 강도: '+levelText(S.sparlevel));else no.push('스파링 강도');texts([['good','스파링에서 잘된 것'],['bad','스파링에서 막힌 것']])}}
  if(S.level.length)o.push('전체 강도: '+levelText(S.level));else no.push('전체 강도');
- if(S.form==null)no.push('자세');else if(S.form)o.push('자세: 끝까지 유지됨');else{const w=[...PARTS3,...sparring()].flatMap(p=>{const r=S.broke.filter(x=>x[0]===p.k).map(x=>x[1]).sort((a,b)=>a-b);return r.length?`${p.n} ${r.join(', ')}라운드`:[]});o.push('자세: 무너짐, '+(w.join(', ')||'어느 라운드인지는 안 적음'))}
+ if(S.form==null)no.push('자세');else if(S.form)o.push('자세: 끝까지 유지됨');else{const w=[...PARTS3,...extra()].flatMap(p=>{const r=S.broke.filter(x=>x[0]===p.k).map(x=>x[1]).sort((a,b)=>a-b);return r.length?`${p.n} ${r.join(', ')}라운드`:[]});o.push('자세: 무너짐, '+(w.join(', ')||'어느 라운드인지는 안 적음'))}
  texts([['note','느낌과 다음에 하고 싶은 것'],['body','몸 상태']]);
  if(no.length)o.push('안 적은 것: '+no.join(', '));return o.join('\n')}
-const TEXTS=['good','bad','note','body'];
-const chips=(box,list,on,act)=>{$(box).style.setProperty('--n',list.length>9?5:list.length);$(box).replaceChildren(...list.map(([v,t,say])=>{const b=el('button','',t);b.setAttribute('aria-pressed',on(v));if(say)b.setAttribute('aria-label',say);b.onclick=()=>{act(v);touch()};return b}))};
+const TEXTS=['mittwhen','good','bad','note','body'];
+const chips=(box,list,on,act)=>{$(box).style.setProperty('--n',list.length>8?5:list.length);$(box).replaceChildren(...list.map(([v,t,say])=>{const b=el('button','',t);b.setAttribute('aria-pressed',on(v));if(say)b.setAttribute('aria-label',say);b.onclick=()=>{act(v);touch()};return b}))};
 function lines(box,rows){$(box).replaceChildren(...rows.map(([n,list,on,act],k)=>{const r=el('div','line'),c=el('div','ch');c.id=box+k;r.append(el('span','',n),c);return r}));rows.forEach(([n,list,on,act],k)=>chips(box+k,list,on,act))}
 function touch(){S.last=Date.now();S.text=logText();keep(KEY,S);log()}
 function log(){const seq=(a,n)=>Array.from({length:n},(_,i)=>i+a);
  const was=korea(Date.parse(NOW)-33*36e5),names={[NOW]:'오늘, ',[was]:'어제, '};chips('l-day',[...new Set([NOW,was,...(TODAY?[TODAY.date]:[]),...(S.day?[S.day]:[])])].map(d=>[d,(names[d]||'')+shortDay(d)]),v=>S.day===v,v=>S.day=S.day===v?null:v);
  $('l-all').hidden=!TODAY;lines('l-rounds',PARTS3.map(p=>[p.n,seq(0,p.r.length+2).map(v=>[v,v,`${p.n} ${v}라운드`]),v=>S.did[p.k]===v,v=>{if(S.did[p.k]===v)delete S.did[p.k];else S.did[p.k]=v;trim()}]));
- chips('l-spar',seq(0,8).map(v=>[v,v,`스파링 ${v}라운드`]),v=>S.spar===v,v=>{S.spar=S.spar===v?null:v;trim()});$('l-sparbox').hidden=!S.spar;
+ lines('l-extra',EXTRA.map(p=>[p.n,seq(0,Math.max(7,(S[p.k]??0)+2)).map(v=>[v,v,`${p.n} ${v}라운드`]),v=>S[p.k]===v,v=>{S[p.k]=S[p.k]===v?null:v;trim()}]));for(const p of EXTRA)$(`l-${p.k}box`).hidden=!S[p.k];// 맨 끝 숫자를 고르면 하나 더 나온다
  for(const [k,n] of [['sparlevel','스파링'],['level','전체']])chips('l-'+k,seq(1,10).map(v=>[v,v,`${n} 강도 ${v}`]),v=>S[k].includes(v),v=>{const a=S[k];S[k]=a.includes(v)?a.filter(x=>x!==v):a.length===1&&Math.abs(a[0]-v)===1?[a[0],v].sort((x,y)=>x-y):[v]});
  chips('l-form',[[true,'유지됨'],[false,'무너짐']],v=>S.form===v,v=>{S.form=S.form===v?null:v;if(S.form!==false)S.broke=[]});
  $('l-where').hidden=S.form!==false;const has=(k,v)=>S.broke.some(x=>x[0]===k&&x[1]===v);
- lines('l-broke',[...PARTS3.filter(p=>S.did[p.k]!==0),...sparring()].map(p=>[p.n,seq(1,p.k==='spar'?S.spar:S.did[p.k]??p.r.length).map(v=>[v,v,`${p.n} ${v}라운드`]),v=>has(p.k,v),v=>S.broke=has(p.k,v)?S.broke.filter(x=>x[0]!==p.k||x[1]!==v):[...S.broke,[p.k,v]]]));
+ lines('l-broke',[...PARTS3.filter(p=>S.did[p.k]!==0),...extra()].map(p=>[p.n,seq(1,p.k in S?S[p.k]:S.did[p.k]??p.r.length).map(v=>[v,v,`${p.n} ${v}라운드`]),v=>has(p.k,v),v=>S.broke=has(p.k,v)?S.broke.filter(x=>x[0]!==p.k||x[1]!==v):[...S.broke,[p.k,v]]]));
  for(const k of TEXTS)if($('l-'+k).value!==S[k])$('l-'+k).value=S[k];
  const ok=filled(S);$('out').value=ok?logText():'위에서 고르시면 여기에 글이 나옵니다.';const y=scrollY;$('out').style.height='auto';$('out').style.height=$('out').scrollHeight+2+'px';if(scrollY!==y)scrollTo(0,y);$('copy').disabled=!ok;$('l-clear').hidden=!ok;
  let old=read(LAST);if(typeof old?.text!=='string'||!isDay(old.day))old=null;$('lastcopy').hidden=!old;if(old)$('lastcopy').textContent=lastName(old)}
 const lastName=o=>o.day?`${shortDay(o.day)} 기록 복사`:'지난 기록 복사';
-const trim=()=>{S.broke=S.broke.filter(([k,v])=>v<=(k==='spar'?S.spar??0:S.did[k]??PARTS3.find(p=>p.k===k)?.r.length??0))};
+const trim=()=>{S.broke=S.broke.filter(([k,v],i,a)=>a.findIndex(x=>x[0]===k&&x[1]===v)===i&&count(v)&&v>0&&v<=(k in S?S[k]??0:S.did[k]??PARTS3.find(p=>p.k===k)?.r.length??0))};try{trim();logText()}catch{S=blank()}// 저장된 값이 망가져 있어도 화면은 열린다
 $('l-all').onclick=()=>{for(const p of PARTS3)S.did[p.k]=p.r.length;trim();touch()};
 for(const k of TEXTS)$('l-'+k).oninput=()=>{S[k]=$('l-'+k).value;touch()};
 async function copy(text,b,name){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{const t=$('out'),was=t.value;t.value=text;t.focus();t.setSelectionRange(0,text.length);try{ok=document.execCommand('copy')}catch{}if(ok)t.value=was}b.textContent=ok?'복사했습니다':'복사가 안 됐습니다. 글을 길게 눌러 주세요';setTimeout(()=>b.textContent=name,2500)}
