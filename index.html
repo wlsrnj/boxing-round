@@ -148,14 +148,14 @@ for(const p of DAY){const s=el('span',p.main?'main':'',p.m>7?p.n:'');s.style.fle
  $('parts').append(box)}
 const still=()=>{const keep=bag;bag=false;for(const c of document.querySelectorAll('.poses canvas')){const M=motion(c.dataset.m);draw(c,-.95,.06,+c.dataset.t,false,[...pel(M,+c.dataset.t).slice(0,2),880],[1.3,1.95],0,false,M)}bag=keep};addEventListener('resize',()=>view==='day'&&still());
 
-function setHold(on){hold=on;$('hold').textContent=on?'재생':'멈춤'}
+function setHold(on){hold=on;pin=-1;$('hold').textContent=on?'재생':'멈춤'}
 $('hold').onclick=()=>setHold(!hold);$('time').oninput=()=>{setHold(true);ft=$('time').value/30;beat()};
 function tempo(r){rate=r;$('tempo').textContent=r===1?'실제 속도':'레슨 속도'}$('tempo').onclick=()=>tempo(rate===1?1/2:1);
-let on=-1,auto=false;
-const beatAt=()=>{let k=0;dr.b.forEach((b,m)=>{if(ft>=b[0]-.001)k=m});return k};
-function beat(){const g=guardNow(move.fx,ft),k=beatAt(),key=k+(g?'!':'');if(key===on)return;on=key;$('now').textContent=dr.b[k][2];$('nowfoot').textContent=g?g.say:dr.b[k][3];$('nowfoot').className=g?'foe':'';[...$('beats').children].forEach((li,m)=>li.firstChild.classList.toggle('on',m===k))}
-function toBeat(k){const n=dr.b.length;k=(k+n)%n;setHold(true);ft=dr.b[k][1];$('time').value=Math.round(ft*30);beat()}
-$('b0').onclick=()=>toBeat(beatAt()-1);$('b1').onclick=()=>toBeat(beatAt()+1);
+let on=-1,auto=false,pin=-1;// pin은 눌러서 고른 칸. 칸끼리 시각이 겹쳐서 시각만으로는 고른 칸을 알 수 없다. 재생하거나 막대를 밀면 풀린다
+const beatAt=()=>{let k=0;dr.b.forEach((b,m)=>{if(ft>=b[0]-.001)k=m});return k},beatNow=()=>pin<0?beatAt():pin;
+function beat(){const k=beatNow(),x=guardNow(move.fx,ft),g=pin<0||x?.a===dr.b[k][0]?x:undefined,key=k+(g?'!':'');if(key===on)return;on=key;$('now').textContent=dr.b[k][2];$('nowfoot').textContent=g?g.say:dr.b[k][3];$('nowfoot').className=g?'foe':'';[...$('beats').children].forEach((li,m)=>li.firstChild.classList.toggle('on',m===k))}
+function toBeat(k){const n=dr.b.length;k=(k+n)%n;setHold(true);pin=k;ft=dr.b[k][1];$('time').value=Math.round(ft*30);beat()}
+$('b0').onclick=()=>toBeat(beatNow()-1);$('b1').onclick=()=>toBeat(beatNow()+1);
 
 // ---------- 라운드 고르기
 for(const p of DAY)if(p.r){const g=el('optgroup');g.label=p.n;LIST.forEach((r,k)=>{if(r.part===p.n){const o=el('option','',`${r.part} ${r.i}. ${r.n}`);o.value=k;g.append(o)}});$('pick').append(g)}
