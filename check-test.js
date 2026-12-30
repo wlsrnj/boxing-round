@@ -16,6 +16,8 @@ test('상대 펀치를 구별하지 않은 블록',motion(old('40889f8')),[/uppe
 // ce61e23: 오늘 계획에 없어 남아 있던 연타
 const left=motion(old('ce61e23')),names=['onetwo_slip','double_jab','jab_hook','hook_weave','parry_jab','body_hook','cross_body','upper_hook','upper_cross','sway_step','bodyjab_cross','jab_bodyjab'];
 test('남아 있던 끊긴 연타 12개',left,names.map(n=>RegExp(n+'.*끊김')));
+// 5861ad7: 투를 친 뒤 몸이 자유낙하보다 빨리 떨어지던 원투 뒤 왼 바디
+test('뚝 떨어지는 왼 바디',motion(old('5861ad7')),[/cross_body.*뚝 떨어짐/]);
 // 지금 동작을 일부러 틀리게
 const B='왼 바디훅을 오른 팔꿈치 블록';
 test('같은 쪽 팔로 막는다고 쓴 블록',motion(now,swap(B,'오른 바디훅을 오른 팔꿈치 블록')),[/내 왼 팔꿈치로 막음/]);
@@ -24,6 +26,7 @@ test('상대 주먹이 배 앞을 스치는 블록',motion(now,swap('g.path=[[p[
 test('모르는 주먹 이름',motion(now,swap("'왼 바디','왼발 뒤꿈치","'왼손 바디','왼발 뒤꿈치")),[/검사가 모르는 이름 '왼손 바디'/]);
 test('이름을 바꿔 빠져나가는 블록과 투',motion(now,s=>swap(B,'오른 팔꿈치로 막기')(s).replace("=>[a,b,'투',","=>[a,b,'크로스',")),[/모르는 이름 '오른 팔꿈치로 막기'/,/모르는 이름 '크로스'/]);
 test('방어 이름 뒤에 스텝을 붙인 칸',motion(now,s=>swap("[a,b,'왼쪽으로 위빙'","[a,b,'위빙하며 왼쪽으로 빠지기'")(s).replace("[a,b,'스웨이'","[a,b,'스웨이로 빠지기'")),[/'위빙'로 끝나야/,/'스웨이'로 끝나야/]);
+test('방어를 다른 말로 부르고 스텝을 붙인 칸',motion(now,s=>swap("[a,b,'왼쪽으로 위빙'","[a,b,'왼쪽으로 덕킹하며 빠지기'")(s).replace("[a,b,'스웨이'","[a,b,'레이백으로 빠지기'")),[/모르는 이름 '왼쪽으로 덕킹하며 빠지기'/,/모르는 이름 '레이백으로 빠지기'/]);
 // 자세 하나를 오래 붙들어 끊긴 동작을 만든다: 0.75초 뒤의 자세와 시각을 0.6초 미룬다
 const hold=(id,at,by)=>s=>s+`\n{const k=${at}*30|0,z=Array(186).fill(0);MOVES.${id}.splice(k,0,...Array(${by}*30|0).fill(z));for(const b of D.${id}.b)for(const j of [0,1])if(b[0]>=${at})b[j]=+b[j]+${by}}`;
 test('슬립하고 멈췄다가 치는 투',motion(now,hold('slip_cross_right',.76,.6)),[/slip_cross_right.*방어와 반격이 끊김/]);
