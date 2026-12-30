@@ -12,13 +12,13 @@
 // 턱 어퍼 두 동작과 스웨이 세 동작은 섀도우에만 넣는다. 백에 넣는 동작은 그날 섀도우에도 있어야 한다.
 // 규칙은 planner.js가 검사한다. 어긋난 계획은 페이지에 나오지 않고 기본 구성이 대신 나온다. 확인: node check.js
 const PLAN={
- "date":"2026-12-23",
- "focus":["전진 원투를 치고 오른쪽으로 빠지기","오른 바디를 짧게 치고 앞손 훅으로 잇기"],
- "notes":["섀도우는 가볍게, 백은 보통 세기로. 왼 바디는 오늘 섀도우에서도 백에서도 치지 마.",
-  "백 1라운드는 왼손을 가볍게 쳐 보고 손목이 곧은지 확인한 뒤 세기를 올려.",
-  "백 4라운드에서 손이 얼굴로 늦게 돌아오거나 발 너비가 무너지거나 많이 지치면 5라운드는 빼.",
+ "date":"2026-12-30",
+ "focus":["제자리 잽으로 거리를 재고, 스웨이로 상대 잽을 피한 뒤 다시 치기 (섀도우)","투가 나가는 순간 왼손은 볼 옆. 조합이 끝나면 바로 한 걸음 빠지기"],
+ "notes":["섀도우 1라운드는 두 발을 제자리에 두고 쳐. 다 친 다음에만 오른쪽으로 빠져.",
+  "왼손으로 몸통을 치는 펀치는 오늘 섀도우에서도 백에서도 하지 마.",
+  "백 1라운드는 잽을 가볍게 시작해서 조금씩 세기를 올려.",
   "어디든 아프면 펀치를 모두 멈추고 정리로 넘어가."],
  "rope":[["both","swap","twice"],["ahead","side","knees"]],
- "shadow":[["onetwo_right","double_jab","onetwo_slip"],["jab_hook","hook_weave","hook_angle"],["slip_cross_right","slip_cross_hook","parry_jab"],["body_hook","body_hook","body_block"],["upper_hook","duck_hook","upper_cross"]],
+ "shadow":[["sway_jab","sway_jab","sway_cross"],["onetwo_right","double_jab","onetwo_slip"],["jab_hook","hook_weave","hook_angle"],["slip_cross_right","slip_cross_hook","parry_jab"],["body_hook","body_hook","body_block"]],
  "bag":[["onetwo_right","double_jab","onetwo_slip"],["jab_hook","hook_weave","hook_angle"],["slip_cross_right","slip_cross_hook","parry_jab"],["body_hook","body_hook","body_block"],["onetwo_right","onetwo_right","double_jab"]]
 };
