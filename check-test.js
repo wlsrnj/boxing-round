@@ -1,5 +1,5 @@
 // 검사가 옛 오류를 정말 잡는지 시험한다: node check-test.js (git 기록이 모두 있어야 한다)
-const {execSync}=require('child_process'),fs=require('fs'),{motionErrors}=require('./motion-check.js');
+const {execSync}=require('child_process'),fs=require('fs'),{motionErrors}=require('./motion-check.js'),{screenErrors}=require('./screen-check.js');
 const now=f=>fs.readFileSync(__dirname+'/'+f,'utf8'),old=c=>f=>execSync(`git show ${c}:${f}`,{cwd:__dirname,maxBuffer:1e9}).toString();
 const motion=(g,fix=s=>s)=>motionErrors(fix(['moves.js','day.js','react.js'].map(g).join('\n'))).bad;
 const plan=P=>new Function(['common.js','day.js','planner.js'].map(now).join('\n')+`\n${P};return planErrors(PLAN)`)();
@@ -33,6 +33,12 @@ test('슬립하고 멈췄다가 치는 투',motion(now,hold('slip_cross_right',.
 test('스웨이하고 멈췄다가 치는 잽',motion(now,hold('sway_jab',.8,.6)),[/sway_jab.*방어와 반격이 끊김/]);
 test('원투 사이에 멈춤',motion(now,hold('onetwo_right',.32,.2)),[/onetwo_right.*연타가 끊김/]);
 test('머리 높이로 온 바디훅',motion(now,swap('p[1]-d[1]*330,p[2]-20];g.stay','p[1]-d[1]*330,p[2]-20];g.path[1][2]+=250;g.stay')),[/upper_block.*몸통보다 높음/]);
+// 동작 배우기 화면. 7b49846: 칸을 누르면 다음 칸 이름이 뜨고 ‹ 로 되돌아가지 못하던 화면
+const page=(g,fix=s=>s)=>screenErrors(f=>f==='index.html'?fix(g(f)):g(f)).bad;
+test('누른 칸과 다른 이름이 뜨는 화면',page(old('7b49846')),[/onetwo_right.*누르면 '오른발 따라오기' 칸인데 이름이 '투'/,/강조된 칸이 '투'/,/‹ 로 넘기면/,/weave_hook.*설명이 다른 칸의 것/]);
+test('재생하거나 막대를 밀어도 고른 이름에 멈춘 화면',page(now,swap('hold=on;pin=-1;','hold=on;')),[/재생 .*인데 이름이/,/막대를 .*인데 이름이/]);
+test('재생할 때 이름이 늦게 바뀌는 화면',page(now,swap('ft>=b[0]-.001','ft>=b[0]+.07')),[/재생 .*인데 이름이/]);
+test('이름만 바뀌고 강조가 안 옮겨 가는 화면',page(now,swap("classList.toggle('on',m===k))}\nfunction toBeat","classList.toggle('on',m===0))}\nfunction toBeat")),[/강조된 칸이 '가드'/]);
 // 계획
 const P=(shadow,bag)=>`const PLAN={date:'2026-12-30',focus:[],notes:[],rope:[],shadow:${JSON.stringify(shadow)},bag:${JSON.stringify(bag||[])}}`;
 test('위빙이나 블록으로 끝나는 라운드',plan(P([['jab_hook','hook_weave','hook_angle'],['body_hook','body_hook','body_hook_cross']])),[/hook_weave는 '왼쪽으로 위빙'에서 끝나/,/body_hook는 '왼쪽으로 위빙'에서 끝나/]);
@@ -41,5 +47,5 @@ test('12월 30일 첫 계획',plan(old('8a26801')('plan.js')),[/hook_weave는/,/
 test('변형이 없는 라운드',plan(P([['slip_cross_right','slip_cross_right','slip_cross_right']])),[/변형이 하나는/]);
 test('똑같은 섀도우 라운드',plan(P([['jab_hook','weave_hook','hook_angle'],['jab_hook','weave_hook','hook_angle']])),[/2라운드가 1라운드와 똑같아/]);
 // 지금 판은 통과해야 한다
-test('지금 동작은 통과',motion(now),[]);test('지금 계획은 통과',plan(now('plan.js')),[]);
+test('지금 동작은 통과',motion(now),[]);test('지금 화면은 통과',page(now),[]);test('지금 계획은 통과',plan(now('plan.js')),[]);
 if(fail){console.log(fail+'개 틀림');process.exit(1)}console.log('모두 맞음');
