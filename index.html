@@ -58,7 +58,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 #v-log{padding-top:22px}#v-log h3{margin:22px 0 8px;font-size:19px}#v-log h3 small{font-weight:400;font-size:14px;color:var(--soft)}
 .line{display:grid;grid-template-columns:54px minmax(0,1fr);gap:6px;align-items:center;margin-top:8px}
 .ch{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px}.ch button{min-height:46px;padding:0;border:0;border-radius:10px;background:var(--fill);color:var(--ink);font:inherit;font-size:17px}.ch button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:600}
-#v-log textarea{display:block;width:100%;min-height:54px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;line-height:1.5;color:var(--ink);background:#fff;resize:vertical}#v-log #out{min-height:190px;background:var(--fill);border-color:var(--fill);margin-bottom:12px}
+#v-log textarea{display:block;width:100%;min-height:54px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;line-height:1.5;color:var(--ink);background:#fff;resize:vertical}#v-log #out{min-height:54px;overflow:hidden;background:var(--fill);border-color:var(--fill);margin-bottom:12px}
 </style></head><body><main>
 <div class="sport"><a href="./" aria-current="page">복싱</a><a href="gym.html">헬스</a></div>
 <nav aria-label="화면"><button data-v="day">오늘 개요</button><button data-v="learn">동작 배우기</button><button data-v="sheet">라운드 표</button><button data-v="log">기록</button></nav>
@@ -101,7 +101,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <div id="v-log" class="pad" hidden>
 <h1>운동 기록</h1><p class="soft" style="margin-top:6px">끝나고 골라서 복사한 다음 듀엣에 붙여. 비워 둬도 돼. 여기 적은 것은 이 폰에만 있어.</p>
 <button class="act quiet" id="lastcopy" style="margin-top:14px" hidden></button>
-<div id="l-daybox" hidden><h3>언제 한 운동이야?</h3><div class="ch" id="l-day"></div></div>
+<h3>언제 한 운동이야?</h3><div class="ch" id="l-day"></div>
 <h3>몇 라운드 했어?</h3><button class="act quiet" id="l-all">계획한 라운드를 다 했어</button><div id="l-rounds"></div>
 <h3>전체 강도 <small>10이 가장 힘든 것. 두 숫자 사이면 둘 다 눌러</small></h3><div class="ch" id="l-level"></div>
 <h3>끝까지 자세가 유지됐어?</h3><div class="ch" id="l-form"></div>
@@ -110,7 +110,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <h3><label for="l-body">몸 상태</label></h3><textarea id="l-body" placeholder="적을 것이 있을 때만"></textarea>
 <h3><label for="out">복사할 글</label></h3><textarea id="out" readonly></textarea>
 <button class="act" id="copy">기록 복사</button>
-<button class="act quiet" id="l-clear" style="margin-top:10px">모두 지우기</button>
+<button class="act quiet" id="l-clear" style="margin-top:10px">이 기록 지우기</button>
 </div>
 </main>
 <script src="moves.js?06d5741c"></script><script src="day.js?be28097e"></script>
@@ -185,28 +185,30 @@ function clip(c){cur=c;litKey=-1;$('vidbox').hidden=false;
  vspeed(c.r);lit(c.a);play(c);$('vid').scrollIntoView({block:'center',behavior:'smooth'})}
 
 // ---------- 라운드 표: 글러브를 낀 채 만지지 않고 본다. 시간은 체육관 종으로 잰다
-const HALF2=[['줄넘기와 섀도우',DAY.filter(p=>p.k==='rope'||p.k==='shadow')],['샌드백',DAY.filter(p=>p.k==='bag')]].filter(x=>x[1].length);let half=0;
+const HALF2=[[DAY.some(p=>p.k==='rope')?'줄넘기와 섀도우':'섀도우',DAY.filter(p=>p.k==='rope'||p.k==='shadow')],['샌드백',DAY.filter(p=>p.k==='bag')]].filter(x=>x[1].length);let half=0;
 function board(k){half=k;mark('halves','h',k);const box=$('sheet');box.replaceChildren(...HALF2[k][1].flatMap(p=>p.r.map((x,i)=>{const names=(x.p||x.d.map(d=>D[d])).map(d=>d.n),row=el('div',p.k==='rope'?'sr rp':'sr'),b=el('div');
   names.forEach((n,m)=>{if(m&&names[m-1]===n)return;let e=m;while(names[e+1]===n)e++;const q=el('p');q.append(el('span','',e>m?`${m+1}~${e+1}분째`:`${m+1}분째`),n);b.append(q)});
   const no=el('b','',i+1);no.setAttribute('aria-label',`${p.n} ${i+1}라운드`);row.append(no,b);if(i||HALF2[k][1].length<2)return row;return[el('h2','',p.n),row]}).flat()));
  // 한 화면에 다 들어가는 가장 큰 글씨
  const room=innerHeight-box.getBoundingClientRect().top-scrollY-$('sheetnote').offsetHeight-8;let s=Math.min(24,Math.floor(innerWidth/21.5));do box.style.fontSize=s+'px';while(box.offsetHeight>room&&--s>=14)}// 화면 너비로 정한 크기부터 줄인다. 더 크면 동작 이름이 두 줄로 꺾인다
 HALF2.forEach(([n],k)=>{const b=el('button','',n);b.dataset.h=k;b.onclick=()=>board(k);$('halves').append(b)});addEventListener('resize',()=>view==='sheet'&&board(half));
-let lock=null;const awake=async()=>{const want=()=>view==='sheet'&&!document.hidden;const say=on=>$('sheetnote').textContent='쉬는 시간에 다음 라운드를 봐. '+(on?'화면은 켜 둘게.':'화면이 꺼지면 폰의 자동 잠금을 꺼.');try{if(want()&&(!lock||lock.released)){const l=await navigator.wakeLock.request('screen');lock=l;say(true)}if(!want()&&lock){const l=lock;lock=null;await l.release()}}catch{if(want())say(false)}};// 이 화면을 보는 동안만 폰이 꺼지지 않게 한다
+let lock=null;const awake=async()=>{const want=()=>view==='sheet'&&!document.hidden;const say=on=>$('sheetnote').textContent='쉬는 시간에 다음 라운드를 봐. '+(on?'화면은 켜 둘게.':'저절로 꺼지면 폰의 자동 잠금을 꺼 둬.');try{if(want()&&(!lock||lock.released)){const l=await navigator.wakeLock.request('screen');if(lock&&!lock.released)await l.release();else lock=l}if(want())say(true);if(!want()&&lock){const l=lock;lock=null;await l.release()}}catch{if(want())say(false)}};// 이 화면을 보는 동안만 폰이 꺼지지 않게 한다
 
 // ---------- 기록: 이 폰에만 저장하고 밖으로 보내지 않는다. 고르지 않은 것은 글에 넣지 않는다
 const NOW=planToday(),KEY='box-today',LAST='box-last',PARTS3=DAY.filter(p=>p.r),fullDay=s=>`${s.slice(0,4)}년 ${+s.slice(5,7)}월 ${+s.slice(8)}일`,shortDay=s=>`${+s.slice(5,7)}월 ${+s.slice(8)}일`;
 const blank=()=>({plan:TODAY?.date||null,day:TODAY&&TODAY.date!==NOW?null:NOW,did:{},level:[],form:null,broke:[],note:'',body:'',last:0});
 const filled=s=>Object.keys(s.did).length||s.level.length||s.form!=null||s.note.trim()||s.body.trim();
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let S=read(KEY);if(!S||typeof S.did!=='object'||!Array.isArray(S.level)||!Array.isArray(S.broke)||typeof S.note!=='string'||typeof S.body!=='string'||typeof S.last!=='number')S=null;
+const korea=t=>new Date(t+9*36e5).toISOString().slice(0,10),isDay=d=>d===null||/^\d{4}-\d\d-\d\d$/.test(d);
+const sane=s=>{try{return s.did&&Object.values(s.did).every(Number.isInteger)&&s.level.every(Number.isInteger)&&s.broke.every(x=>x.length===2)&&[null,true,false].includes(s.form)&&isDay(s.day)&&[s.note,s.body].every(x=>typeof x==='string')&&!!korea(s.last)}catch{return false}};
+let S=read(KEY);if(!sane(S))S=null;
 // 다른 날의 기록이 오늘 칸에 남아 있지 않게 한다. 밤 12시를 넘겨 적던 것은 6시간까지 이어 간다
-if(S&&(S.plan!==(TODAY?.date||null)||new Date(S.last+9*36e5).toISOString().slice(0,10)!==NOW&&Date.now()-S.last>6*36e5)){if(filled(S)&&S.text)keep(LAST,{day:S.day||S.plan,text:S.text});S=null}
+if(S&&(S.plan!==(TODAY?.date||null)||(S.day||korea(S.last))!==NOW&&Date.now()-S.last>6*36e5)){if(filled(S)&&S.text)keep(LAST,{day:S.day,text:S.text});S=null}
 S??=blank();
 function logText(){const o=[`복싱 결과 ${S.day?fullDay(S.day):'날짜 안 고름'}`],no=[];
  if(TODAY&&TODAY.date!==S.day)o.push(`화면에 있던 계획: ${fullDay(TODAY.date)}`);if(!TODAY)o.push('화면에 그날 계획은 없었음');
  for(const p of PARTS3){const n=S.did[p.k];if(n==null)no.push(p.n+' 라운드 수');else o.push(`${p.n}: ${TODAY&&TODAY.date===S.day?`계획 ${p.r.length}라운드, `:''}실제 ${n}라운드`)}
- if(S.level.length)o.push(`전체 강도: 10점 중 ${S.level.join('에서 ')}`);else no.push('전체 강도');
+ if(S.level.length)o.push(`전체 강도: 10점 중 ${S.level.join('에서 ')}${S.level[1]?' 사이':''}`);else no.push('전체 강도');
  if(S.form==null)no.push('자세');else if(S.form)o.push('자세: 끝까지 유지됨');else{const w=PARTS3.flatMap(p=>{const r=S.broke.filter(x=>x[0]===p.k).map(x=>x[1]).sort((a,b)=>a-b);return r.length?`${p.n} ${r.join(', ')}라운드`:[]});o.push('자세: 무너짐, '+(w.join(', ')||'어느 라운드인지는 안 적음'))}
  for(const [k,n] of [['note','느낌과 다음에 하고 싶은 것'],['body','몸 상태']]){const t=S[k].trim().replace(/\s*\n\s*/g,' ');if(t)o.push(`${n}: ${t}`);else no.push(n)}
  if(no.length)o.push('안 적은 것: '+no.join(', '));return o.join('\n')}
@@ -214,22 +216,22 @@ const chips=(box,list,on,act)=>{$(box).style.setProperty('--n',list.length>9?5:l
 function lines(box,rows){$(box).replaceChildren(...rows.map(([n,list,on,act],k)=>{const r=el('div','line'),c=el('div','ch');c.id=box+k;r.append(el('span','',n),c);return r}));rows.forEach(([n,list,on,act],k)=>chips(box+k,list,on,act))}
 function touch(){S.last=Date.now();S.text=logText();keep(KEY,S);log()}
 function log(){const seq=(a,n)=>Array.from({length:n},(_,i)=>i+a);
- $('l-daybox').hidden=!TODAY||TODAY.date===NOW;if(TODAY)chips('l-day',[[TODAY.date,shortDay(TODAY.date)],[NOW,`오늘, ${shortDay(NOW)}`]],v=>S.day===v,v=>S.day=S.day===v?null:v);
+ const was=korea(Date.parse(NOW)-33*36e5),names={[NOW]:'오늘, ',[was]:'어제, '};chips('l-day',[...new Set([NOW,was,...(TODAY?[TODAY.date]:[])])].map(d=>[d,(names[d]||'')+shortDay(d)]),v=>S.day===v,v=>S.day=S.day===v?null:v);
  $('l-all').hidden=!TODAY;lines('l-rounds',PARTS3.map(p=>[p.n,seq(0,p.r.length+2).map(v=>[v,v,`${p.n} ${v}라운드`]),v=>S.did[p.k]===v,v=>{if(S.did[p.k]===v)delete S.did[p.k];else S.did[p.k]=v;trim()}]));
  chips('l-level',seq(1,10).map(v=>[v,v]),v=>S.level.includes(v),v=>S.level=S.level.includes(v)?S.level.filter(x=>x!==v):S.level.length===1&&Math.abs(S.level[0]-v)===1?[S.level[0],v].sort((a,b)=>a-b):[v]);
  chips('l-form',[[true,'유지됐어'],[false,'무너졌어']],v=>S.form===v,v=>{S.form=S.form===v?null:v;if(S.form!==false)S.broke=[]});
  $('l-where').hidden=S.form!==false;const has=(k,v)=>S.broke.some(x=>x[0]===k&&x[1]===v);
  lines('l-broke',PARTS3.filter(p=>S.did[p.k]!==0).map(p=>[p.n,seq(1,S.did[p.k]??p.r.length).map(v=>[v,v,`${p.n} ${v}라운드`]),v=>has(p.k,v),v=>S.broke=has(p.k,v)?S.broke.filter(x=>x[0]!==p.k||x[1]!==v):[...S.broke,[p.k,v]]]));
  for(const k of ['note','body'])if($('l-'+k).value!==S[k])$('l-'+k).value=S[k];
- const ok=filled(S);$('out').value=ok?logText():'위에서 고르면 여기에 글이 나와.';$('copy').disabled=!ok;$('l-clear').hidden=!ok;
- const old=read(LAST);$('lastcopy').hidden=!old?.text;if(old?.text)$('lastcopy').textContent=lastName(old)}
+ const ok=filled(S);$('out').value=ok?logText():'위에서 고르면 여기에 글이 나와.';$('out').style.height='auto';$('out').style.height=$('out').scrollHeight+2+'px';$('copy').disabled=!ok;$('l-clear').hidden=!ok;
+ let old=read(LAST);if(typeof old?.text!=='string'||!isDay(old.day))old=null;$('lastcopy').hidden=!old;if(old)$('lastcopy').textContent=lastName(old)}
 const lastName=o=>o.day?`${shortDay(o.day)} 기록 복사`:'지난 기록 복사';
-const trim=()=>{S.broke=S.broke.filter(([k,v])=>v<=(S.did[k]??99))};
+const trim=()=>{S.broke=S.broke.filter(([k,v])=>v<=(S.did[k]??PARTS3.find(p=>p.k===k)?.r.length??0))};
 $('l-all').onclick=()=>{for(const p of PARTS3)S.did[p.k]=p.r.length;trim();touch()};
 for(const k of ['note','body'])$('l-'+k).oninput=()=>{S[k]=$('l-'+k).value;touch()};
 async function copy(text,b,name){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{const t=$('out'),was=t.value;t.value=text;t.focus();t.setSelectionRange(0,text.length);try{ok=document.execCommand('copy')}catch{}if(ok)t.value=was}b.textContent=ok?'복사했어':'복사가 안 됐어. 글을 길게 눌러 봐';setTimeout(()=>b.textContent=name,2500)}
 $('copy').onclick=()=>copy(logText(),$('copy'),'기록 복사');$('lastcopy').onclick=()=>{const o=read(LAST);copy(o.text,$('lastcopy'),lastName(o))};
-let sure=0;$('l-clear').onclick=()=>{if(Date.now()-sure>4000){sure=Date.now();$('l-clear').textContent='정말 지울까?';setTimeout(()=>$('l-clear').textContent='모두 지우기',4000);return}sure=0;S=blank();try{localStorage.removeItem(KEY)}catch{}$('l-clear').textContent='모두 지우기';log();scrollTo(0,0)};
+let sure=0;$('l-clear').onclick=()=>{if(Date.now()-sure>4000){sure=Date.now();$('l-clear').textContent='정말 지울까?';setTimeout(()=>$('l-clear').textContent='이 기록 지우기',4000);return}sure=0;S=blank();try{localStorage.removeItem(KEY)}catch{}$('l-clear').textContent='이 기록 지우기';log();scrollTo(0,0)};
 
 // ---------- 화면
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&planToday()!==NOW)return location.reload();awake()});
