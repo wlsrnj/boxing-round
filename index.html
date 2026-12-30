@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>복싱 훈련</title>
-<meta name="claude:search" content="Phone page for a 68 minute solo boxing day: twelve rounds, each with a basic drill and two variations, a turnable figure with foot, hand and body notes for every move, lesson clips with Korean notes, and a round timer. Clean white look with one blue accent.">
+<meta name="claude:search" content="Phone page for a 68 minute solo boxing day: twelve rounds, each with a basic drill and two variations, a turnable figure with foot, hand and body notes for every move, lesson clips with Korean notes, a one-screen round sheet to read without touching the phone, and a result text to copy after training. Clean white look with one blue accent.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
@@ -12,7 +12,7 @@
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip;-webkit-text-size-adjust:100%}
 main{max-width:720px;margin:auto;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
 nav{position:sticky;top:0;z-index:5;display:flex;background:#fff;border-bottom:1px solid var(--line);padding:0 12px}
-nav button{flex:1;min-height:50px;border:0;background:none;color:var(--soft);font:inherit;font-size:16px;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button{flex:1 1 auto;padding:0 2px;white-space:nowrap;min-height:50px;border:0;background:none;color:var(--soft);font:inherit;font-size:16px;border-bottom:2px solid transparent;margin-bottom:-1px}
 nav button[aria-current=page]{color:var(--ink);font-weight:600;border-color:var(--ink)}
 h1{font-size:34px;line-height:1.2;letter-spacing:-.02em;margin:0}h2{font-size:25px;line-height:1.28;letter-spacing:-.015em;margin:0}
 p{margin:0}.soft{color:var(--soft)}.small{font-size:14px}
@@ -21,7 +21,6 @@ button,a{-webkit-tap-highlight-color:transparent}
 button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .act{display:block;width:100%;min-height:52px;border:0;border-radius:26px;background:var(--blue);color:#fff;font:inherit;font-weight:600}
 .act.quiet{background:var(--fill);color:var(--ink)}.act:disabled{opacity:.35}
-.two{display:flex;gap:10px;padding:22px 20px 0}
 .sport{display:flex;gap:18px;padding:12px 20px 4px;font-size:16px}.sport a{color:var(--soft);text-decoration:none;padding:6px 0;min-height:36px}.sport a[aria-current]{color:var(--ink);font-weight:700}
 /* overview */
 #v-day{padding-top:28px}
@@ -52,11 +51,17 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 #live{min-height:130px;padding:16px 20px 0}#live .who{font-size:14px;color:var(--blue);font-weight:600}#live .say{font-size:22px;line-height:1.4;font-weight:600;letter-spacing:-.01em}#live .see{margin-top:8px;color:var(--soft)}
 #lines{list-style:none;margin:10px 0 0;padding:0 12px}#lines button{display:grid;grid-template-columns:26px 1fr;width:100%;min-height:46px;align-items:center;border:0;border-radius:10px;background:none;color:var(--soft);font:inherit;font-size:17px;line-height:1.35;text-align:left;padding:8px}#lines button.on{background:var(--fill);color:var(--ink);font-weight:600}#lines span{font-size:15px}
 #vwhy,.src{padding:10px 20px 0;color:var(--soft)}.src{font-size:14px}a{color:var(--blue)}
-#clock{font-size:84px;font-weight:600;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;padding:14px 20px 12px}
-#steps3{display:flex;gap:4px;padding:0 20px 14px}#steps3 span{flex:1;font-size:14px;line-height:1.35;color:var(--soft);border-top:4px solid var(--fill);padding-top:6px}#steps3 .on{color:var(--ink);border-color:var(--blue);font-weight:600}
+/* round sheet */
+#sheet{padding:10px 20px 0;font-size:16px}.sr{display:grid;grid-template-columns:1.6em 1fr;padding:.28em 0;border-bottom:1px solid var(--line);line-height:1.28}.sr>b{font-size:1.25em;line-height:1.05}.sr p{display:grid;grid-template-columns:3.5em 1fr;font-weight:600;padding:.05em 0}.sr p span{color:var(--blue);font-weight:400;font-size:.82em;line-height:1.56;white-space:nowrap}.sr.rp{font-size:15px}.sr.rp p{display:inline;margin-right:.7em}.sr.rp p span{margin-right:.3em}#sheet h2{font-size:14px;font-weight:400;letter-spacing:0;color:var(--soft);padding-top:6px}
+#sheetnote{padding:8px 20px 0}
+/* record */
+#v-log{padding-top:22px}#v-log h3{margin:22px 0 8px;font-size:19px}#v-log h3 small{font-weight:400;font-size:14px;color:var(--soft)}
+.line{display:grid;grid-template-columns:54px minmax(0,1fr);gap:6px;align-items:center;margin-top:8px}
+.ch{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px}.ch button{min-height:46px;padding:0;border:0;border-radius:10px;background:var(--fill);color:var(--ink);font:inherit;font-size:17px}.ch button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:600}
+#v-log textarea{display:block;width:100%;min-height:54px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;line-height:1.5;color:var(--ink);background:#fff;resize:vertical}#v-log #out{min-height:54px;overflow:hidden;background:var(--fill);border-color:var(--fill);margin-bottom:12px}
 </style></head><body><main>
 <div class="sport"><a href="./" aria-current="page">복싱</a><a href="gym.html">헬스</a></div>
-<nav aria-label="화면"><button data-v="day">오늘 개요</button><button data-v="learn">동작 배우기</button><button data-v="round">3분 라운드</button></nav>
+<nav aria-label="화면"><button data-v="day">오늘 개요</button><button data-v="learn">동작 배우기</button><button data-v="sheet">라운드 표</button><button data-v="log">기록</button></nav>
 
 <div id="v-day" class="pad">
 <h1 id="total"></h1><p id="when" style="margin-top:6px;font-weight:600"></p><p id="gymday" style="margin-top:6px" hidden><a href="gym.html">오늘은 헬스 계획이 있어. 보러 가기</a></p><div id="goal"></div><p class="soft" style="margin-top:6px">라운드마다 기본 동작과 변형을 1분씩. 스텝이나 제자리 잽으로 시작하고 <span style="color:var(--blue);font-weight:600">파란 글씨의 방어</span>로 끝나.</p>
@@ -67,7 +72,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 
 <div id="v-work" hidden>
 <select id="pick" aria-label="라운드 고르기"></select>
-<p id="clock" hidden>3:00</p><div id="steps3" hidden></div>
 <div class="seg" id="segs" role="group" aria-label="기본과 변형"></div>
 <div id="head"><h2 id="t"></h2><p id="why"></p></div>
 <div id="figbox">
@@ -86,7 +90,27 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <div id="live"><p class="who" id="who"></p><p class="say" id="say"></p><p class="see" id="see"></p></div>
 <ol id="lines"></ol><p id="vwhy"></p>
 <p class="src"><span id="by"></span> · <a id="open" target="_blank" rel="noopener">유튜브에서 열기</a></p></div></div>
-<div class="two"><button class="act quiet" id="prev">동작 배우기</button><button class="act" id="next">라운드 시작</button></div>
+</div>
+
+<div id="v-sheet" hidden>
+<div class="seg" id="halves" role="group" aria-label="종목"></div>
+<div id="sheet"></div>
+<p class="small soft" id="sheetnote"></p>
+</div>
+
+<div id="v-log" class="pad" hidden>
+<h1>운동 기록</h1><p class="soft" style="margin-top:6px">운동이 끝나면 골라서 복사한 다음 듀엣에 붙여 주세요. 비워 두셔도 됩니다. 여기 적은 것은 이 폰에만 있습니다.</p>
+<button class="act quiet" id="lastcopy" style="margin-top:14px" hidden></button>
+<h3>언제 하셨나요?</h3><div class="ch" id="l-day"></div>
+<h3>몇 라운드 하셨나요?</h3><button class="act quiet" id="l-all">계획한 라운드 모두 완료</button><div id="l-rounds"></div>
+<h3>전체 강도 <small>10이 가장 힘듦. 애매하면 두 숫자 선택</small></h3><div class="ch" id="l-level"></div>
+<h3>끝까지 자세가 유지됐나요?</h3><div class="ch" id="l-form"></div>
+<div id="l-where" hidden><h3>어느 라운드에서 무너졌나요? <small>여러 개 선택 가능</small></h3><div id="l-broke"></div></div>
+<h3><label for="l-note">느낌과 다음에 하고 싶은 것</label></h3><textarea id="l-note" placeholder="좋았던 것, 아쉬웠던 것"></textarea>
+<h3><label for="l-body">몸 상태</label></h3><textarea id="l-body" placeholder="적을 것이 있을 때만"></textarea>
+<h3><label for="out">복사할 글</label></h3><textarea id="out" readonly></textarea>
+<button class="act" id="copy">기록 복사</button>
+<button class="act quiet" id="l-clear" style="margin-top:10px">이 기록 지우기</button>
 </div>
 </main>
 <script src="moves.js?06d5741c"></script><script src="day.js?be28097e"></script>
@@ -98,7 +122,7 @@ function motion(id){if(!FR[id]){const F=MOVES[id],out=[F[0]];for(let k=1;k<F.len
 const TODAY=applyPlan(typeof PLAN==='undefined'?null:PLAN),LIST=[];for(const p of DAY)if(p.r)p.r.forEach((r,i)=>LIST.push({...r,k:p.k,part:p.n,i:i+1}));
 const SEG=[0,1,2],PLAIN=new Set(['가드','가드로 거두기','접어서 거두기','두 손을 볼로','준비한 자리로','나와서 일어서기','가드로 서기','잽을 볼까지 거두기','거두면서 감기','낮은 채로 손부터','오른 다리에 앉기','왼 다리로 일어서기','잽을 거두며 오른 다리에 앉기','왼 다리에 싣고 올라오기','거두면서 낮아지기','일어서며 거두기']);
 const flow=d=>d.b.map(b=>b[2]).filter(n=>!PLAIN.has(n.split(':')[0]));
-let view='day',at=LIST.findIndex(r=>r.k==='shadow'),seg=0,rd,dr,cur=null,vrate=1,api=false,dead=false,clockId=0;
+let view='day',at=LIST.findIndex(r=>r.k==='shadow'),seg=0,rd,dr,cur=null,vrate=1,api=false,dead=false;
 const P={};
 
 // ---------- 개요
@@ -131,7 +155,7 @@ $('b0').onclick=()=>toBeat(beatAt()-1);$('b1').onclick=()=>toBeat(beatAt()+1);
 
 // ---------- 라운드 고르기
 for(const p of DAY)if(p.r){const g=el('optgroup');g.label=p.n;LIST.forEach((r,k)=>{if(r.part===p.n){const o=el('option','',`${r.part} ${r.i}. ${r.n}`);o.value=k;g.append(o)}});$('pick').append(g)}
-$('pick').onchange=()=>{stop();pick(+$('pick').value);if(view==='round')ready()};
+$('pick').onchange=()=>{pick(+$('pick').value)};
 function pick(k){at=k;rd=LIST[k];$('pick').value=k;cur=null;$('vidbox').hidden=true;for(const v in P)if(P[v].ok)P[v].y.pauseVideo();
  $('clips').replaceChildren(...CLIPS[rd.c].filter(c=>!c.only||LIST.some(r=>r.d?.includes(c.only))).map(c=>{const b=el('button','',c.t);b.append(el('small','',c.s));b.onclick=()=>{[...$('clips').children].forEach(x=>x.setAttribute('aria-pressed',x===b));clip(c)};return b}));setSeg(0)}
 function setSeg(k){seg=k;const rope=rd.k==='rope';dr=rope?rd.p[k]:D[rd.d[k]];mark('segs','s',rope?k:rd.d.indexOf(rd.d[k]));on=-1;ft=0;setHold(false);
@@ -140,7 +164,7 @@ function setSeg(k){seg=k;const rope=rd.k==='rope';dr=rope?rd.p[k]:D[rd.d[k]];mar
  $('beats').replaceChildren(...dr.b.map((b,j)=>{const li=el('li'),box=el('button'),dl=el('dl');
   const h=el('h4');h.append(el('span','',j+1),b[2]);['발',rope?'줄':'손','몸'].forEach((n,m)=>dl.append(el('dt','',n),el('dd','',b[3+m])));box.append(h,dl);box.onclick=()=>{toBeat(j);const g=!quad&&!legs&&move.fx.guard.find(g=>g.a===b[0]);if(g)setAngle(g.kind==='sway'?'left':bag?'back':'front');$('figbox').scrollIntoView({block:'start',behavior:'smooth'})};li.append(box);return li}));
  $('bagbox').hidden=!bag;$('bagnote').textContent=dr.bag||'';$('time').max=move.frames.length-1;$('stopat').textContent=dr.x;$('ref').textContent='근거: '+dr.s;eye=[...C0]}
-for(const [j] of SEG.entries()){const b=el('button');b.dataset.s=j;b.onclick=()=>{if(clockId)return;setSeg(j)};$('segs').append(b)}
+for(const [j] of SEG.entries()){const b=el('button');b.dataset.s=j;b.onclick=()=>setSeg(j);$('segs').append(b)}
 
 // ---------- 영상
 function play(c){for(const k in P){P[k].box.classList.toggle('off',k!==c.v);if(k!==c.v&&P[k].ok)P[k].y.pauseVideo()}
@@ -160,19 +184,60 @@ function clip(c){cur=c;litKey=-1;$('vidbox').hidden=false;
  $('vwhy').textContent=c.why||'';$('by').textContent=c.s;$('open').href=$('open2').href=`https://www.youtube.com/watch?v=${c.v}&t=${Math.floor(c.a)}s`;
  vspeed(c.r);lit(c.a);play(c);$('vid').scrollIntoView({block:'center',behavior:'smooth'})}
 
-// ---------- 화면과 타이머
-function go(v){stop();view=v;for(const b of document.querySelectorAll('nav button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
- $('v-day').hidden=v!=='day';$('v-work').hidden=v==='day';$('clock').hidden=$('steps3').hidden=v!=='round';$('segs').hidden=v==='round';$('film').hidden=v==='round';
- if(v!=='learn')for(const k in P)if(P[k].ok)P[k].y.pauseVideo();if(v==='day')still();if(v==='learn'){setSeg(seg);$('prev').hidden=true;$('next').textContent='이 라운드 시작하러 가기'}if(v==='round')ready();scrollTo(0,0)}
-function strip(k){[...$('steps3').children].forEach((e,j)=>e.classList.toggle('on',j===k))}
-function ready(){$('clock').textContent='3:00';$('steps3').replaceChildren(...[0,1,2].map(j=>el('span','',(j+1)+'분째 '+(rd.k==='rope'?rd.p[j].n:segNames(rd.d)[j]))));setSeg(0);strip(0);$('prev').hidden=false;$('prev').textContent='동작 배우기';$('next').textContent='라운드 시작'}
-function stop(){clearInterval(clockId);clockId=0}
-function run(){const t0=Date.now();let p=0;setSeg(0);strip(0);$('next').textContent='처음부터 다시';stop();scrollTo(0,0);
- const tick=()=>{const s=Math.floor((Date.now()-t0)/1000),left=Math.max(0,(s<180?180:240)-s),nx=LIST[at+1];$('clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
-  if(s>=240){stop();if(nx){pick(at+1);ready()}else{$('t').textContent='라운드 끝';$('why').textContent='정리 운동으로 넘어가.'}return}
-  if(s>=180){if(p!==3){p=3;strip(3);setHold(true);$('t').textContent='1분 휴식';$('why').textContent=nx?`다음은 ${nx.part} ${nx.i}라운드, ${nx.n}.`:'마지막 라운드가 끝났어.'}return}
-  const k=Math.floor(s/60);if(k!==p){p=k;setSeg(k);strip(k)}};tick();clockId=setInterval(tick,250)}
-$('prev').onclick=()=>go('learn');$('next').onclick=()=>view==='round'?run():go('round');
+// ---------- 라운드 표: 글러브를 낀 채 만지지 않고 본다. 시간은 체육관 종으로 잰다
+const HALF2=[[DAY.some(p=>p.k==='rope')?'줄넘기와 섀도우':'섀도우',DAY.filter(p=>p.k==='rope'||p.k==='shadow')],['샌드백',DAY.filter(p=>p.k==='bag')]].filter(x=>x[1].length);let half=0;
+function board(k){half=k;mark('halves','h',k);const box=$('sheet');box.replaceChildren(...HALF2[k][1].flatMap(p=>p.r.map((x,i)=>{const names=(x.p||x.d.map(d=>D[d])).map(d=>d.n),row=el('div',p.k==='rope'?'sr rp':'sr'),b=el('div');
+  names.forEach((n,m)=>{if(m&&names[m-1]===n)return;let e=m;while(names[e+1]===n)e++;const q=el('p');q.append(el('span','',e>m?`${m+1}~${e+1}분째`:`${m+1}분째`),n);b.append(q)});
+  const no=el('b','',i+1);no.setAttribute('aria-label',`${p.n} ${i+1}라운드`);row.append(no,b);if(i||HALF2[k][1].length<2)return row;return[el('h2','',p.n),row]}).flat()));
+ // 한 화면에 다 들어가는 가장 큰 글씨
+ const room=innerHeight-box.getBoundingClientRect().top-scrollY-$('sheetnote').offsetHeight-8;let s=Math.min(24,Math.floor(innerWidth/21.5));do box.style.fontSize=s+'px';while(box.offsetHeight>room&&--s>=14)}// 화면 너비로 정한 크기부터 줄인다. 더 크면 동작 이름이 두 줄로 꺾인다
+HALF2.forEach(([n],k)=>{const b=el('button','',n);b.dataset.h=k;b.onclick=()=>board(k);$('halves').append(b)});addEventListener('resize',()=>view==='sheet'&&board(half));
+let lock=null;const awake=async()=>{const want=()=>view==='sheet'&&!document.hidden;const say=on=>$('sheetnote').textContent='쉬는 시간에 다음 라운드를 보세요. '+(on?'화면은 켜 둡니다.':'꺼지면 자동 잠금을 꺼 주세요.');try{if(want()&&(!lock||lock.released)){const l=await navigator.wakeLock.request('screen');if(lock&&!lock.released)await l.release();else lock=l}if(want())say(true);if(!want()&&lock){const l=lock;lock=null;await l.release()}}catch{if(want())say(false)}};// 이 화면을 보는 동안만 폰이 꺼지지 않게 한다
+
+// ---------- 기록: 이 폰에만 저장하고 밖으로 보내지 않는다. 고르지 않은 것은 글에 넣지 않는다
+const NOW=planToday(),KEY='box-today',LAST='box-last',PARTS3=DAY.filter(p=>p.r),fullDay=s=>`${s.slice(0,4)}년 ${+s.slice(5,7)}월 ${+s.slice(8)}일`,shortDay=s=>`${+s.slice(5,7)}월 ${+s.slice(8)}일`;
+const blank=()=>({plan:TODAY?.date||null,day:TODAY&&TODAY.date!==NOW?null:NOW,did:{},level:[],form:null,broke:[],note:'',body:'',last:0});
+const filled=s=>Object.keys(s.did).length||s.level.length||s.form!=null||s.note.trim()||s.body.trim();
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const korea=t=>new Date(t+9*36e5).toISOString().slice(0,10),isDay=d=>d===null||/^\d{4}-\d\d-\d\d$/.test(d);
+const sane=s=>{try{return s.did&&Object.values(s.did).every(Number.isInteger)&&s.level.every(Number.isInteger)&&s.broke.every(x=>x.length===2)&&[null,true,false].includes(s.form)&&isDay(s.day)&&[s.note,s.body].every(x=>typeof x==='string')&&!!korea(s.last)}catch{return false}};
+let S=read(KEY);if(!sane(S))S=null;
+// 다른 날의 기록이 오늘 칸에 남아 있지 않게 한다. 밤 12시를 넘겨 적던 것은 6시간까지 이어 간다
+if(S&&(S.plan!==(TODAY?.date||null)||(S.day||korea(S.last))!==NOW&&Date.now()-S.last>6*36e5)){if(filled(S)&&S.text)keep(LAST,{day:S.day,text:S.text});S=null}
+S??=blank();
+function logText(){const o=[`복싱 결과 ${S.day?fullDay(S.day):'날짜 안 고름'}`],no=[];
+ if(TODAY&&TODAY.date!==S.day)o.push(`화면에 있던 계획: ${fullDay(TODAY.date)}`);if(!TODAY)o.push('화면에 그날 계획은 없었음');
+ for(const p of PARTS3){const n=S.did[p.k];if(n==null)no.push(p.n+' 라운드 수');else o.push(`${p.n}: ${TODAY&&TODAY.date===S.day?`계획 ${p.r.length}라운드, `:''}실제 ${n}라운드`)}
+ if(S.level.length)o.push(`전체 강도: 10점 중 ${S.level.join('에서 ')}${S.level[1]?' 사이':''}`);else no.push('전체 강도');
+ if(S.form==null)no.push('자세');else if(S.form)o.push('자세: 끝까지 유지됨');else{const w=PARTS3.flatMap(p=>{const r=S.broke.filter(x=>x[0]===p.k).map(x=>x[1]).sort((a,b)=>a-b);return r.length?`${p.n} ${r.join(', ')}라운드`:[]});o.push('자세: 무너짐, '+(w.join(', ')||'어느 라운드인지는 안 적음'))}
+ for(const [k,n] of [['note','느낌과 다음에 하고 싶은 것'],['body','몸 상태']]){const t=S[k].trim().replace(/\s*\n\s*/g,' ');if(t)o.push(`${n}: ${t}`);else no.push(n)}
+ if(no.length)o.push('안 적은 것: '+no.join(', '));return o.join('\n')}
+const chips=(box,list,on,act)=>{$(box).style.setProperty('--n',list.length>9?5:list.length);$(box).replaceChildren(...list.map(([v,t,say])=>{const b=el('button','',t);b.setAttribute('aria-pressed',on(v));if(say)b.setAttribute('aria-label',say);b.onclick=()=>{act(v);touch()};return b}))};
+function lines(box,rows){$(box).replaceChildren(...rows.map(([n,list,on,act],k)=>{const r=el('div','line'),c=el('div','ch');c.id=box+k;r.append(el('span','',n),c);return r}));rows.forEach(([n,list,on,act],k)=>chips(box+k,list,on,act))}
+function touch(){S.last=Date.now();S.text=logText();keep(KEY,S);log()}
+function log(){const seq=(a,n)=>Array.from({length:n},(_,i)=>i+a);
+ const was=korea(Date.parse(NOW)-33*36e5),names={[NOW]:'오늘, ',[was]:'어제, '};chips('l-day',[...new Set([NOW,was,...(TODAY?[TODAY.date]:[]),...(S.day?[S.day]:[])])].map(d=>[d,(names[d]||'')+shortDay(d)]),v=>S.day===v,v=>S.day=S.day===v?null:v);
+ $('l-all').hidden=!TODAY;lines('l-rounds',PARTS3.map(p=>[p.n,seq(0,p.r.length+2).map(v=>[v,v,`${p.n} ${v}라운드`]),v=>S.did[p.k]===v,v=>{if(S.did[p.k]===v)delete S.did[p.k];else S.did[p.k]=v;trim()}]));
+ chips('l-level',seq(1,10).map(v=>[v,v]),v=>S.level.includes(v),v=>S.level=S.level.includes(v)?S.level.filter(x=>x!==v):S.level.length===1&&Math.abs(S.level[0]-v)===1?[S.level[0],v].sort((a,b)=>a-b):[v]);
+ chips('l-form',[[true,'유지됨'],[false,'무너짐']],v=>S.form===v,v=>{S.form=S.form===v?null:v;if(S.form!==false)S.broke=[]});
+ $('l-where').hidden=S.form!==false;const has=(k,v)=>S.broke.some(x=>x[0]===k&&x[1]===v);
+ lines('l-broke',PARTS3.filter(p=>S.did[p.k]!==0).map(p=>[p.n,seq(1,S.did[p.k]??p.r.length).map(v=>[v,v,`${p.n} ${v}라운드`]),v=>has(p.k,v),v=>S.broke=has(p.k,v)?S.broke.filter(x=>x[0]!==p.k||x[1]!==v):[...S.broke,[p.k,v]]]));
+ for(const k of ['note','body'])if($('l-'+k).value!==S[k])$('l-'+k).value=S[k];
+ const ok=filled(S);$('out').value=ok?logText():'위에서 고르시면 여기에 글이 나옵니다.';const y=scrollY;$('out').style.height='auto';$('out').style.height=$('out').scrollHeight+2+'px';if(scrollY!==y)scrollTo(0,y);$('copy').disabled=!ok;$('l-clear').hidden=!ok;
+ let old=read(LAST);if(typeof old?.text!=='string'||!isDay(old.day))old=null;$('lastcopy').hidden=!old;if(old)$('lastcopy').textContent=lastName(old)}
+const lastName=o=>o.day?`${shortDay(o.day)} 기록 복사`:'지난 기록 복사';
+const trim=()=>{S.broke=S.broke.filter(([k,v])=>v<=(S.did[k]??PARTS3.find(p=>p.k===k)?.r.length??0))};
+$('l-all').onclick=()=>{for(const p of PARTS3)S.did[p.k]=p.r.length;trim();touch()};
+for(const k of ['note','body'])$('l-'+k).oninput=()=>{S[k]=$('l-'+k).value;touch()};
+async function copy(text,b,name){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{const t=$('out'),was=t.value;t.value=text;t.focus();t.setSelectionRange(0,text.length);try{ok=document.execCommand('copy')}catch{}if(ok)t.value=was}b.textContent=ok?'복사했습니다':'복사가 안 됐습니다. 글을 길게 눌러 주세요';setTimeout(()=>b.textContent=name,2500)}
+$('copy').onclick=()=>copy(logText(),$('copy'),'기록 복사');$('lastcopy').onclick=()=>{const o=read(LAST);copy(o.text,$('lastcopy'),lastName(o))};
+let sure=0;$('l-clear').onclick=()=>{if(Date.now()-sure>4000){sure=Date.now();$('l-clear').textContent='정말 지울까요?';setTimeout(()=>$('l-clear').textContent='이 기록 지우기',4000);return}sure=0;S=blank();try{localStorage.removeItem(KEY)}catch{}$('l-clear').textContent='이 기록 지우기';log();scrollTo(0,0)};
+
+// ---------- 화면
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&planToday()!==NOW)return location.reload();awake()});
+function go(v){view=v;for(const b of document.querySelectorAll('nav button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+ for(const [id,x] of [['day','day'],['work','learn'],['sheet','sheet'],['log','log']])$('v-'+id).hidden=x!==v;
+ if(v!=='learn')for(const k in P)if(P[k].ok)P[k].y.pauseVideo();if(v==='day')still();if(v==='learn')setSeg(seg);if(v==='sheet'){$('sheetnote').textContent='쉬는 시간에 다음 라운드를 보세요.';board(half)}if(v==='log')log();awake();scrollTo(0,0)}
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>go(b.dataset.v);
 for(const b of $('angles').children)b.onclick=()=>setAngle(b.dataset.a);for(const b of $('zooms').children)b.onclick=()=>setZoom(b.dataset.z);
 const fail=()=>{dead=true;if(cur)$('none').hidden=false};
