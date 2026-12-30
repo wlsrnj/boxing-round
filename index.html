@@ -89,9 +89,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <div class="two"><button class="act quiet" id="prev">동작 배우기</button><button class="act" id="next">라운드 시작</button></div>
 </div>
 </main>
-<script src="moves.js?213a515f"></script><script src="day.js?bf4cbc15"></script>
+<script src="moves.js?06d5741c"></script><script src="day.js?be28097e"></script>
 <script src="common.js?22ce8dc1"></script><script src="planner.js?2e22fa02"></script><script>for(const f of ['plan.js','gym-plan.js'])document.write('<script src="'+f+'?'+Date.now()+'"><\/script>')</script>
-<script src="figure.js?8f8d582c"></script><script src="react.js?6dad62b4"></script><script src="rope.js?f594d202"></script>
+<script src="figure.js?8f8d582c"></script><script src="react.js?7323eff3"></script><script src="rope.js?f594d202"></script>
 <script>
 const FR={};// 차이로 저장한 자세를 한 번만 풀어 둔다
 function motion(id){if(!FR[id]){const F=MOVES[id],out=[F[0]];for(let k=1;k<F.length;k++)out.push(out[k-1].map((v,j)=>v+F[k][j]));FR[id]={frames:out};effects(FR[id],D[id])}return FR[id]}
@@ -122,7 +122,7 @@ const still=()=>{const keep=bag;bag=false;for(const c of document.querySelectorA
 
 function setHold(on){hold=on;$('hold').textContent=on?'재생':'멈춤'}
 $('hold').onclick=()=>setHold(!hold);$('time').oninput=()=>{setHold(true);ft=$('time').value/30;beat()};
-function tempo(r){rate=r;$('tempo').textContent=r===1?'실제 속도':'레슨 속도'}$('tempo').onclick=()=>tempo(rate===1?1/3:1);
+function tempo(r){rate=r;$('tempo').textContent=r===1?'실제 속도':'레슨 속도'}$('tempo').onclick=()=>tempo(rate===1?1/2:1);
 let on=-1,auto=false;
 const beatAt=()=>{let k=0;dr.b.forEach((b,m)=>{if(ft>=b[0]-.001)k=m});return k};
 function beat(){const g=guardNow(move.fx,ft),k=beatAt(),key=k+(g?'!':'');if(key===on)return;on=key;$('now').textContent=dr.b[k][2];$('nowfoot').textContent=g?g.say:dr.b[k][3];$('nowfoot').className=g?'foe':'';[...$('beats').children].forEach((li,m)=>li.firstChild.classList.toggle('on',m===k))}
@@ -177,6 +177,6 @@ for(const b of document.querySelectorAll('nav button'))b.onclick=()=>go(b.datase
 for(const b of $('angles').children)b.onclick=()=>setAngle(b.dataset.a);for(const b of $('zooms').children)b.onclick=()=>setZoom(b.dataset.z);
 const fail=()=>{dead=true;if(cur)$('none').hidden=false};
 window.onYouTubeIframeAPIReady=()=>{api=true;if(cur)play(cur)};
-tempo(1/3);setAngle('angle');setZoom('body');pick(at);go('day');requestAnimationFrame(loop);
+tempo(1/2);setAngle('angle');setZoom('body');pick(at);go('day');requestAnimationFrame(loop);
 const yt=el('script');yt.src='https://www.youtube.com/iframe_api';yt.onerror=fail;document.body.append(yt);setTimeout(()=>{if(!api)fail()},20000);
 </script></body></html>

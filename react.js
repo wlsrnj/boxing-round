@@ -13,7 +13,7 @@ function effects(M,d){if(M.fx)return M.fx;const T=M.frames.length/30,hits=[],gua
  for(const m of GL){let run=null;M.frames.forEach((f,k)=>{const g=[0,1].map(e=>pt(f,m,e)).map(p=>[Math.hypot(p[0],p[1]-BAG.y)-BAG.r-GR,p]).sort((a,b)=>a[0]-b[0])[0];
    if(g[0]<70){if(!run||g[0]<run.gap)run={...run,gap:g[0],k,p:g[1],m}}else if(run){hits.push(run);run=null}});if(run)hits.push(run)}
  hits.sort((a,b)=>a.k-b.k);
- hits.forEach((h,j)=>{h.t=h.k/30;const name=(d.b.filter(b=>b[0]<=h.t+.02).at(-1)||d.b[0])[2],jab=/잽/.test(name);h.deep=h.gap>20?25:jab?42:66;h.push=h.gap>20?18:jab?50:110;
+ hits.forEach((h,j)=>{h.t=h.k/30;const name=d.b.filter(b=>/잽|투|훅|바디|어퍼/.test(b[2])&&!/거두|블록/.test(b[2])).sort((x,y)=>Math.abs(x[1]-h.t)-Math.abs(y[1]-h.t))[0][2],jab=/잽/.test(name);h.deep=h.gap>20?25:jab?42:66;h.push=h.gap>20?18:jab?50:110;
   const b=pt(M.frames[Math.max(0,h.k-2)],h.m,1),a=pt(M.frames[h.k],h.m,1),v=[a[0]-b[0],a[1]-b[1]],n=Math.hypot(...v)||1;h.dir=[v[0]/n,v[1]/n];
   let lo=-80,hi=95;for(let i=0;i<18;i++){const o=(lo+hi)/2;Math.hypot(h.p[0],h.p[1]-BAG.y+o)-BAG.r-GR>-h.deep?hi=o:lo=o}h.rest=(lo+hi)/2;
   h.ang=Math.atan2(h.p[1]-BAG.y+h.rest,h.p[0]);h.z=h.p[2]});
@@ -21,19 +21,19 @@ function effects(M,d){if(M.fx)return M.fx;const T=M.frames.length/30,hits=[],gua
  d.b.forEach((b,at)=>{const kind=/슬립$/.test(b[2])?'slip':/위빙$/.test(b[2])?'weave':/더킹$/.test(b[2])?'duck':/패리$/.test(b[2])?'parry':/블록$/.test(b[2])?'block':/스웨이$/.test(b[2])?'sway':'';if(!kind)return;
   const was=headAt(M,b[0]),tall=headAt(M,0)[2],g={kind,a:b[0],b:b[1],was,ball:[0,1].map(e=>jointAt(M,b[0],5,e)),side:0,down:0};let best=-1;
   for(let t=b[0];t<=b[1]+.25;t+=1/60){const h=headAt(M,t),dx=h[0]-was[0],dz=was[2]-h[2],dy=h[1]-was[1],s=kind==='slip'?dx:kind==='sway'?dy:kind==='weave'?dz-Math.abs(dx+60)*.6:dz;if(s>best){best=s;g.t=t}g.side=Math.max(g.side,Math.abs(dx));g.down=Math.max(g.down,tall-h[2])}
-  if(kind==='parry')g.t=b[1];const nx=d.b[at+1];g.end=Math.max(g.t+.12,Math.min(g.t+.3,nx?nx[0]+.05:9));const [x,y,z]=was,cm=v=>Math.round(v/10);
+  if(kind==='parry'||kind==='block')g.t=b[1];const nx=d.b[at+1];g.end=Math.max(g.t+.12,Math.min(g.t+.3,nx?nx[0]+.05:9));const [x,y,z]=was,cm=v=>Math.round(v/10);
   if(kind==='slip'){g.path=[[x+40,y-820,z-10],[x,y-20,z],[x-22,y+130,z+4]];g.say=`상대 잽이 원래 머리 자리로 지나가. 머리는 오른쪽으로 ${cm(g.side)}cm`}
   if(kind==='sway'){g.path=[[x+40,y-820,z-10],[x,y-50,z-5]];g.say='상대 잽이 원래 머리 자리까지만 와. 윗몸은 그 뒤로 빠져 있어'}
   if(kind==='weave'||kind==='duck'){const s=kind==='weave'?-1:1;g.end=Math.min(g.end,g.t+.14);g.path=[[x+s*430,y-330,z+20],[x,y-60,z+45],[x-s*330,y-250,z+45]];g.arc=true;g.say=`상대 훅이 머리 위로 지나가. 머리는 가드보다 ${cm(g.down)}cm 아래`+(kind==='weave'?', 그대로 왼쪽으로':'')}
   if(kind==='parry'){const r=jointAt(M,b[1],23,1);g.path=[[x+130,y-820,z-40],[r[0]-95,r[1]-60,r[2]+15],[x-235,y-10,z-25]];g.say='상대 잽을 왼 어깨 바깥쪽으로 비켜'}
-  if(kind==='block'){const e=jointAt(M,g.t,21,1);g.path=[[e[0]+420,e[1]-420,e[2]-20],[e[0]+92,e[1]-62,e[2]],null];g.arc=true;g.say='상대 왼 바디훅이 네 오른쪽 옆구리로 와. 오른 팔꿈치로 받아'}
+  if(kind==='block'){const e=lerp(jointAt(M,g.t,22,0),jointAt(M,g.t,22,1),.2),rib=lerp(jointAt(M,g.t,0,1),jointAt(M,g.t,2,1),.5),v=[rib[0]-e[0],rib[1]-e[1]],n=Math.hypot(...v),d=[v[0]/n,v[1]/n],p=[e[0]-d[0]*(GR+38),e[1]-d[1]*(GR+38),e[2]];g.path=[[p[0]+330,p[1]-560,p[2]-40],p,null];g.bend=[p[0]-d[0]*330,p[1]-d[1]*330,p[2]-20];g.stay=.07;g.say='상대 왼 바디훅이 네 오른쪽 옆구리로 와. 오른 팔꿈치로 받아'}
   g.show=kind==='weave'?Math.min(b[1]+.27,M.frames.length/30-.05):g.end;guard.push(g)});
  return M.fx={T,hits,guard}}
 
 // 상대 주먹: 다가오고, 지나가고, 사라진다
-function punchAt(g,t){const s=t-g.t,[a,b,c]=g.path;const L=g.end-g.t;if(s<-.26||s>L)return null;let p,fade=Math.min(1,(s+.26)/.06,(L-s)/.08);
- if(s<=0){const u=Math.pow(1+s/.26,1.5);p=lerp(a,b,u);if(g.arc)p[0]+=(a[0]-b[0])*.12*Math.sin(Math.PI*u)}else if(c){p=lerp(b,c,ease(s/.13))}else p=lerp(b,a,ease(s/.3)*.6);
- const from=g.arc?[a[0]*2-b[0],a[1]*1.4-b[1]*.4,a[2]-30]:[a[0],a[1]-200,a[2]-20],v=from.map((x,j)=>x-p[j]),n=Math.hypot(...v)||1;return{p,q:p.map((x,j)=>x+v[j]/n*300),fade,far:Math.max(0,Math.min(1,-s/.26))}}
+function punchAt(g,t){const r=t-g.t;let s=r;if(g.stay&&s>0)s=Math.max(0,s-g.stay);const [a,b,c]=g.path;const L=g.end-g.t;if(s<-.26||r>L)return null;let p,fade=Math.min(1,(s+.26)/.06,(L-r)/.08);
+ if(s<=0){const u=Math.pow(1+s/.26,1.5);p=g.bend?lerp(lerp(a,g.bend,u),lerp(g.bend,b,u),u):lerp(a,b,u);if(g.arc&&!g.bend)p[0]+=(a[0]-b[0])*.12*Math.sin(Math.PI*u)}else if(c){p=lerp(b,c,ease(s/.13))}else p=lerp(b,a,ease(s/.3)*.6);
+ const from=g.bend?[p[0]+420,p[1]-420,p[2]+20]:g.arc?[a[0]*2-b[0],a[1]*1.4-b[1]*.4,a[2]-30]:[a[0],a[1]-200,a[2]-20],v=from.map((x,j)=>x-p[j]),n=Math.hypot(...v)||1;return{p,q:p.map((x,j)=>x+v[j]/n*300),fade,far:Math.max(0,Math.min(1,-s/.26))}}
 const guardNow=(fx,t)=>fx.guard.find(g=>t>g.a-.04&&t<g.show);
 
 // 백이 밀린 만큼(가로, 앞뒤)과 눌린 자리
@@ -73,4 +73,4 @@ function paintGhost(cx,prj,M,g,t,S,small){const on=Math.max(0,Math.min(1,(t-g.a+
  const p=prj(...g.was),q=prj(...headAt(M,t)),n=Math.hypot(q[0]-p[0],q[1]-p[1]);if(!small&&n>45*S){const w=7,to=g.kind==='weave'?t:Math.min(t,g.t),way=[];for(let i=0;i<=16;i++)way.push(prj(...headAt(M,g.a+(to-g.a)*i/16)));const z=way[16],k=way.findLast(m=>Math.hypot(z[0]-m[0],z[1]-m[1])>12)||p,ln=Math.hypot(z[0]-k[0],z[1]-k[1])||1,e=[(z[0]-k[0])/ln,(z[1]-k[1])/ln];q[0]=z[0];q[1]=z[1];for(const[co,x]of[['#fff',5],['#1d1d1f',0]]){cx.strokeStyle=cx.fillStyle=co;cx.lineWidth=3+x;cx.lineJoin='round';cx.beginPath();way.forEach((m,i)=>Math.hypot(m[0]-z[0],m[1]-z[1])>w&&(i?cx.lineTo(...m):cx.moveTo(...m)));cx.stroke();
   cx.beginPath();cx.moveTo(q[0],q[1]);cx.lineTo(q[0]-e[0]*w*1.5-e[1]*w*.8,q[1]-e[1]*w*1.5+e[0]*w*.8);cx.lineTo(q[0]-e[0]*w*1.5+e[1]*w*.8,q[1]-e[1]*w*1.5-e[0]*w*.8);if(x){cx.lineWidth=x;cx.closePath();cx.stroke()}cx.fill()}}cx.globalAlpha=1}
 // 배우는 속도에서는 맞는 순간과 피한 순간을 잠깐 더 보여 준다
-const pace=(fx,t,bag)=>{let k=1;for(const g of fx.guard)k=Math.min(k,1-.75*EX(-(((t-g.t)/.05)**2)));if(bag)for(const h of fx.hits)k=Math.min(k,1-.75*EX(-(((t-h.t-.01)/.028)**2)));return k};
+const pace=(fx,t,bag)=>{let k=1;for(const g of fx.guard)k=Math.min(k,1-.75*EX(-(((t-g.t)/.05)**2)));if(bag)for(const h of fx.hits)k=Math.min(k,1-.3*EX(-(((t-h.t-.01)/.028)**2)));return k};
