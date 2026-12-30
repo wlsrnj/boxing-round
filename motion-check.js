@@ -13,15 +13,19 @@ const LIMIT={
  flank:60,     // 안 막았으면 맞았을 자리가 몸통 가운데에서 막는 팔 쪽으로 떨어진 거리(mm)
  rib:60,       // 상대 바디훅이 배 마디보다 이만큼 넘게 높으면 몸통이 아니다(mm)
  blockHip:.55, // 블록하는 순간 막는 쪽 다리에 실린 정도
+ fall:15,      // 몸 전체의 무게중심이 0.2초 안에 자유낙하보다 더 내려간 높이(mm). 넘으면 사람이 할 수 없게 뚝 떨어진다
  speed:.5      // 처음 재생 속도(실제 속도 1)
 };
 const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),len=a=>Math.hypot(...a),mid=(a,b,u=.5)=>a.map((x,i)=>x+(b[i]-x)*u);
 const onto=(p,a,b)=>{const d=sub(b,a),u=Math.max(0,Math.min(1,dot(sub(p,a),d)/dot(d,d)));return[len(sub(p,mid(a,b,u))),u]};
 const HAND=n=>/거두|블록$|패리$/.test(n)?'':/오른 바디$|오른 턱 어퍼$|투$/.test(n)?'R':/잽$|잽 하나 더$|앞손 훅$|앞손 턱 어퍼$|왼 바디$/.test(n)?'L':'';
-const GUARDS=/(슬립|위빙|더킹|패리|블록|스웨이)$/,STEP=/빠지기|한 걸음|다시 오른쪽으로/;
+const GUARDS=/(슬립|위빙|더킹|패리|블록|스웨이)$/,STEP=/^(준비한 자리로: )?((뒤로|왼쪽|왼쪽으로|오른쪽으로) (빠지기|한 걸음)|첫 걸음|둘째 걸음)$|^다시 오른쪽으로$/;
 // 주먹, 방어, 스텝이 아닌 칸. 여기에도 없는 이름은 검사를 빠져나가지 못하게 오류로 알린다
 const FREE=/^(가드|준비한 자리로)|거두|따라오|낮아지기$|일어서기$|앉기$|싣기$|싣고 올라오기$|서기$|손부터$|손만 내리기$|바로 훅으로$/;
 const FORE={L:11,R:22},GLOVE={L:12,R:23},LOW=/바디|어퍼/;
+
+// 몸 마디마다 [번호, 몸무게에서 차지하는 몫, 무게중심 자리]. 흔히 쓰는 인체 무게 비율의 어림값이고 교본 값이 아니다
+const MASS=[[1,.163,.5],[0,.05,.5],[2,.163,.5],[3,.112,.5],[4,.015,.5],[5,.069,.5],...[0,11].flatMap(o=>[[10+o,.027,.58],[11+o,.016,.46],[12+o,.006,.5],[15+o,.142,.41],[16+o,.043,.44],[17+o,.0096,.5],[18+o,.0041,.5]])],ALL=MASS.reduce((s,x)=>s+x[1],0);
 
 // code는 moves.js, day.js, react.js를 이어 붙인 글
 function motionErrors(code){
@@ -39,10 +43,14 @@ function motionErrors(code){
    note.push([id,p.n,q.n,gap,over]);
    if(gap>max+.001)say(`연타가 끊김: ${p.n}에서 ${q.n}까지 ${gap.toFixed(2)}초(${max}초까지)`);
    else if(over!==null&&over<LIMIT.overlap)say(`연타가 끊김: ${p.n}이 가드로 다 돌아온 뒤에야 ${q.n}의 손이 떠남`)}
+  // 2. 낮아질 때: 자유낙하보다 빨리 떨어지면 실제로 할 수 없는 동작
+  const Z=frames.map((_,k)=>MASS.reduce((s,[m,w,u])=>s+w*(J(k/30,m,0)[2]*(1-u)+J(k/30,m,1)[2]*u),0)/ALL);let fall=0,from=0;
+  for(let i=1;i<Z.length-1;i++){const v=Math.min(0,(Z[i+1]-Z[i-1])*15);for(let j=1;j<=6&&i+j<Z.length;j++){const t=j/30,x=Z[i]+v*t-4905*t*t-Z[i+j];if(x>fall){fall=x;from=i/30}}}
+  note.push([id,'낙하',+fall.toFixed(1),+from.toFixed(2)]);if(fall>LIMIT.fall)say(`몸이 뚝 떨어짐: ${from.toFixed(2)}초부터 자유낙하보다 ${Math.round(fall)}mm 더 내려감(${LIMIT.fall}mm까지)`);
   for(const g of M.fx.guard){const at=b.findIndex(x=>x[0]===g.a),name=b[at][2],t=g.t;
-   // 2. 스웨이: 체중이 뒷발로
+   // 3. 스웨이: 체중이 뒷발로
    if(g.kind==='sway'){const h=hip(t),z=Math.min(J(t,28,0)[2],J(t,29,0)[2]);note.push([id,name,'골반',h,z]);if(h<LIMIT.swayHip)say(`스웨이 때 골반이 뒷발로 덜 감: ${h.toFixed(2)}(${LIMIT.swayHip} 이상)`);if(z>LIMIT.swayHeel)say(`스웨이 때 오른발 뒤꿈치가 떠 있음: ${Math.round(z)}mm(${LIMIT.swayHeel}mm까지)`)}
-   // 3. 블록: 어떤 펀치를 어느 팔로, 어디서
+   // 4. 블록: 어떤 펀치를 어느 팔로, 어디서
    if(g.kind==='block'){const m=name.match(/^(왼|오른) (바디훅|바디 스트레이트|바디 어퍼)[을를] (왼|오른) 팔꿈치 블록$/);
     if(!m)say(`'${name}'에 상대의 어떤 펀치인지 없음. '왼 바디훅을 오른 팔꿈치 블록'처럼 쓸 것(머리 블록은 react.js에 상대 주먹 길부터 만들 것)`);else{if(m[1]===m[3])say(`'${name}': 상대 ${m[1]}손은 내 ${m[1]==='왼'?'오른':'왼'} 팔꿈치로 막음`);if(m[2]!=='바디훅')say(`'${name}': 화면의 상대 주먹은 옆에서 오는 바디훅뿐임. react.js에 ${m[2]} 길을 먼저 만들 것`)}
     const s=/왼 팔꿈치/.test(name)?-1:1,arm=s>0?'R':'L',p=punchAt(g,t),q=punchAt(g,t-.03);
@@ -54,7 +62,7 @@ function motionErrors(code){
      if(u<LIMIT.fore[0]||u>LIMIT.fore[1])say(`상대 주먹이 팔뚝이 아니라 ${u<.5?'팔꿈치 끝':'손목'}에 닿음: ${u.toFixed(2)}(${LIMIT.fore.join('~')})`);
      if(hit===null||hit<LIMIT.flank)say(`상대 주먹이 막는 쪽 옆구리로 오지 않음: ${hit===null?'몸을 비껴감':`몸통 가운데에서 ${Math.round(hit)}mm`}`);
      if(on<LIMIT.blockHip)say(`블록하는 순간 막는 쪽 다리에 체중이 덜 실림: ${on.toFixed(2)}(${LIMIT.blockHip} 이상)`)}}
-   // 4. 반격: 방어에 바로 이어지고, 체중이 실린 다리와 같은 쪽 손으로. 잽은 어느 쪽에서든 낼 수 있어 뺀다. 같은 쪽 손만 받는 것은 제안이다(Boxing Canada Competition Introduction 56쪽은 스웨이 뒤 어떤 기본 펀치도 된다고 한다)
+   // 5. 반격: 방어에 바로 이어지고, 체중이 실린 다리와 같은 쪽 손으로. 잽은 어느 쪽에서든 낼 수 있어 뺀다. 같은 쪽 손만 받는 것은 제안이다(Boxing Canada Competition Introduction 56쪽은 스웨이 뒤 어떤 기본 펀치도 된다고 한다)
    const nx=P.find(x=>x.at>at&&!b.slice(at+1,x.at).some(y=>GUARDS.test(y[2])||STEP.test(y[2])));
    if(nx){const wait=nx.k/30-b[at][1];note.push([id,name,nx.n,'기다림',wait]);if(wait>LIMIT.counter)say(`방어와 반격이 끊김: ${name}에서 ${nx.n}까지 ${wait.toFixed(2)}초(${LIMIT.counter}초까지)`)}
    if(nx&&g.kind!=='parry'&&!/잽/.test(nx.n)){const h=hip(b[nx.at][0]);note.push([id,name,nx.n,h]);if((h>.5?'R':'L')!==nx.h)say(`${name} 뒤 체중은 ${h>.5?'오른':'왼'} 다리에 있는데 ${nx.n}을 침`)}}}
