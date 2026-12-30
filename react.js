@@ -26,7 +26,7 @@ function effects(M,d){if(M.fx)return M.fx;const T=M.frames.length/30,hits=[],gua
   if(kind==='sway'){g.path=[[x+40,y-820,z-10],[x,y-50,z-5]];g.say='상대 잽이 원래 머리 자리까지만 와. 윗몸은 그 뒤로 빠져 있어'}
   if(kind==='weave'||kind==='duck'){const s=kind==='weave'?-1:1;g.end=Math.min(g.end,g.t+.14);g.path=[[x+s*430,y-330,z+20],[x,y-60,z+45],[x-s*330,y-250,z+45]];g.arc=true;g.say=`상대 훅이 머리 위로 지나가. 머리는 가드보다 ${cm(g.down)}cm 아래`+(kind==='weave'?', 그대로 왼쪽으로':'')}
   if(kind==='parry'){const r=jointAt(M,b[1],23,1);g.path=[[x+130,y-820,z-40],[r[0]-95,r[1]-60,r[2]+15],[x-235,y-10,z-25]];g.say='상대 잽을 왼 어깨 바깥쪽으로 비켜'}
-  if(kind==='block'){const e=jointAt(M,g.t,21,1);g.path=[[e[0]+420,e[1]-420,e[2]-20],[e[0]+92,e[1]-62,e[2]],null];g.arc=true;g.say='상대 왼손 바디를 오른 팔꿈치로 받아'}
+  if(kind==='block'){const e=jointAt(M,g.t,21,1);g.path=[[e[0]+420,e[1]-420,e[2]-20],[e[0]+92,e[1]-62,e[2]],null];g.arc=true;g.say='상대 왼 바디훅이 네 오른쪽 옆구리로 와. 오른 팔꿈치로 받아'}
   g.show=kind==='weave'?Math.min(b[1]+.27,M.frames.length/30-.05):g.end;guard.push(g)});
  return M.fx={T,hits,guard}}
 

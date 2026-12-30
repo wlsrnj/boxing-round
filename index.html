@@ -89,9 +89,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <div class="two"><button class="act quiet" id="prev">동작 배우기</button><button class="act" id="next">라운드 시작</button></div>
 </div>
 </main>
-<script src="moves.js?4e280338"></script><script src="day.js?2577a02c"></script>
+<script src="moves.js?213a515f"></script><script src="day.js?bf4cbc15"></script>
 <script src="common.js?22ce8dc1"></script><script src="planner.js?2e22fa02"></script><script>for(const f of ['plan.js','gym-plan.js'])document.write('<script src="'+f+'?'+Date.now()+'"><\/script>')</script>
-<script src="figure.js?8f8d582c"></script><script src="react.js?b7a03ca9"></script><script src="rope.js?f594d202"></script>
+<script src="figure.js?8f8d582c"></script><script src="react.js?6dad62b4"></script><script src="rope.js?f594d202"></script>
 <script>
 const FR={};// 차이로 저장한 자세를 한 번만 풀어 둔다
 function motion(id){if(!FR[id]){const F=MOVES[id],out=[F[0]];for(let k=1;k<F.length;k++)out.push(out[k-1].map((v,j)=>v+F[k][j]));FR[id]={frames:out};effects(FR[id],D[id])}return FR[id]}
