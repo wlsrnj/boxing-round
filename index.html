@@ -64,7 +64,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <nav aria-label="화면"><button data-v="day">오늘 개요</button><button data-v="learn">동작 배우기</button><button data-v="sheet">라운드 표</button><button data-v="log">기록</button></nav>
 
 <div id="v-day" class="pad">
-<h1 id="total"></h1><p id="when" style="margin-top:6px;font-weight:600"></p><p id="gymday" style="margin-top:6px" hidden><a href="gym.html">오늘은 헬스 계획이 있어. 보러 가기</a></p><div id="goal"></div><p class="soft" style="margin-top:6px">라운드마다 기본 동작과 변형을 1분씩. 스텝이나 제자리 잽으로 시작하고 <span style="color:var(--blue);font-weight:600">파란 글씨의 방어</span>로 끝나.</p>
+<h1 id="total"></h1><p id="when" style="margin-top:6px;font-weight:600"></p><p id="gymday" style="margin-top:6px" hidden><a href="gym.html">오늘은 헬스 계획이 있어. 보러 가기</a></p><div id="goal"></div><p class="soft" style="margin-top:6px">라운드마다 기본 동작과 변형을 1분씩. 스텝이나 제자리 잽으로 시작하고 <span style="color:var(--blue);font-weight:600">파란 글씨의 스텝</span>으로 빠져.</p>
 <div id="bar" role="img"></div>
 <p class="small soft">한 라운드는 3분 운동, 1분 휴식. 라운드를 누르면 동작을 하나씩 볼 수 있어.</p>
 <div id="parts"></div>
@@ -117,14 +117,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <button class="act quiet" id="l-clear" style="margin-top:10px">이 기록 지우기</button>
 </div>
 </main>
-<script src="moves.js?06d5741c"></script><script src="day.js?be28097e"></script>
-<script src="common.js?22ce8dc1"></script><script src="planner.js?2e22fa02"></script><script>for(const f of ['plan.js','gym-plan.js'])document.write('<script src="'+f+'?'+Date.now()+'"><\/script>')</script>
+<script src="moves.js?6d938432"></script><script src="day.js?bcea3c0d"></script>
+<script src="common.js?22ce8dc1"></script><script src="planner.js?9db97bbc"></script><script>for(const f of ['plan.js','gym-plan.js'])document.write('<script src="'+f+'?'+Date.now()+'"><\/script>')</script>
 <script src="figure.js?8f8d582c"></script><script src="react.js?7323eff3"></script><script src="rope.js?f594d202"></script>
 <script>
 const FR={};// 차이로 저장한 자세를 한 번만 풀어 둔다
 function motion(id){if(!FR[id]){const F=MOVES[id],out=[F[0]];for(let k=1;k<F.length;k++)out.push(out[k-1].map((v,j)=>v+F[k][j]));FR[id]={frames:out};effects(FR[id],D[id])}return FR[id]}
 const TODAY=applyPlan(typeof PLAN==='undefined'?null:PLAN),LIST=[];for(const p of DAY)if(p.r)p.r.forEach((r,i)=>LIST.push({...r,k:p.k,part:p.n,i:i+1}));
-const SEG=[0,1,2],PLAIN=new Set(['가드','가드로 거두기','접어서 거두기','두 손을 볼로','준비한 자리로','나와서 일어서기','가드로 서기','잽을 볼까지 거두기','거두면서 감기','낮은 채로 손부터','오른 다리에 앉기','왼 다리로 일어서기','잽을 거두며 오른 다리에 앉기','왼 다리에 싣고 올라오기','거두면서 낮아지기','일어서며 거두기']);
+const SEG=[0,1,2],PLAIN=new Set(['가드','가드로 거두기','접어서 거두기','두 손을 볼로','준비한 자리로','나와서 일어서기','가드로 서기','잽을 거두며 바로 훅으로','거두면서 감기','낮은 채로 손부터','오른 다리에 앉기','왼 다리로 일어서기','잽을 거두며 오른 다리에 앉기','왼 다리에 싣고 올라오기','거두면서 낮아지기','일어서며 거두기']);
 const flow=d=>d.b.map(b=>b[2]).filter(n=>!PLAIN.has(n.split(':')[0]));
 let view='day',at=LIST.findIndex(r=>r.k==='shadow'),seg=0,rd,dr,cur=null,vrate=1,api=false,dead=false;
 const P={};
