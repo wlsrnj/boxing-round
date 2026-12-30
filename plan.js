@@ -6,10 +6,10 @@
 // 앞손 훅: jab_hook 잽 다음 훅 / hook_weave 원투훅 뒤 위빙 / hook_angle 훅 뒤 옆으로 옮겨 투 / weave_hook 원투훅, 위빙 뒤 다시 훅
 // 피하고 치기: slip_cross_right 슬립하고 투 / slip_cross_hook 슬립, 투, 훅 / parry_jab 패리하고 잽, 투 / slip_body_hook 슬립, 오른 바디, 머리 훅 / slip_out_cross 슬립, 투, 오른쪽으로 빠지고 투
 // 몸통과 머리: body_hook 오른 바디 뒤 머리 훅 / body_block 잽 다음 오른 바디 / cross_body 원투 뒤 왼 바디 / body_weave_hook 오른 바디, 훅, 위빙 뒤 다시 훅 / body_hook_cross 오른 바디, 머리 훅, 투
-// 가까운 거리: upper_hook 오른 턱 어퍼, 훅 / duck_hook 위빙하고 훅 / upper_cross 앞손 턱 어퍼, 투
+// 가까운 거리: upper_hook 오른 턱 어퍼, 훅 / duck_hook 위빙하고 훅 / upper_cross 앞손 턱 어퍼, 투 / upper_block 오른 바디, 팔꿈치 블록, 앞손 턱 어퍼, 투
 // 제자리 거리 싸움: sway_jab 제자리 잽, 스웨이, 다시 잽 / sway_step 스웨이 뒤 들어가며 원투 / sway_cross 스웨이 뒤 제자리 투
 // 바디잽(왼손으로 몸통을 곧게): bodyjab_cross 전진 바디잽, 투 / jab_bodyjab 제자리 잽 다음 바디잽
-// 턱 어퍼 두 동작과 스웨이 세 동작은 섀도우에만 넣는다. 백에 넣는 동작은 그날 섀도우에도 있어야 한다.
+// 턱 어퍼 세 동작과 스웨이 세 동작은 섀도우에만 넣는다. 백에 넣는 동작은 그날 섀도우에도 있어야 한다.
 // 규칙은 planner.js가 검사한다. 어긋난 계획은 페이지에 나오지 않고 기본 구성이 대신 나온다. 확인: node check.js
 const PLAN={
  "date":"2026-12-30",
@@ -19,6 +19,6 @@ const PLAN={
   "백 1라운드는 잽을 가볍게 시작해서 조금씩 세기를 올려.",
   "어디든 아프면 펀치를 모두 멈추고 정리로 넘어가."],
  "rope":[["both","swap","twice"],["ahead","side","knees"]],
- "shadow":[["sway_jab","sway_jab","sway_cross"],["onetwo_right","onetwo_left","onetwo_out_cross"],["weave_hook","weave_hook","hook_angle"],["slip_cross_hook","slip_body_hook","slip_out_cross"],["body_weave_hook","body_hook_cross","body_block"]],
- "bag":[["onetwo_right","onetwo_left","onetwo_out_cross"],["weave_hook","weave_hook","hook_angle"],["slip_cross_hook","slip_body_hook","slip_out_cross"],["body_hook_cross","body_hook_cross","body_block"],["onetwo_right","onetwo_right","onetwo_left"]]
+ "shadow":[["sway_jab","sway_jab","sway_cross"],["onetwo_right","onetwo_left","onetwo_out_cross"],["weave_hook","weave_hook","hook_angle"],["slip_cross_hook","slip_body_hook","slip_out_cross"],["body_weave_hook","body_hook_cross","upper_block"]],
+ "bag":[["onetwo_right","onetwo_left","onetwo_out_cross"],["weave_hook","weave_hook","hook_angle"],["slip_cross_hook","slip_body_hook","slip_out_cross"],["body_hook_cross","body_hook_cross","body_weave_hook"],["onetwo_right","onetwo_right","onetwo_left"]]
 };
